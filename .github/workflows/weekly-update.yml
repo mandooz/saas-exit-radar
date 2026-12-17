@@ -1,0 +1,48 @@
+name: Weekly GitHub Metadata Sync & Build
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync GitHub stars & latest releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-github-releases.mjs
+
+      - name: Verify dataset health & integrity
+        run: node scripts/verify-health.mjs
+
+      - name: Typecheck & build static site
+        run: npm run build
+
+      - name: Commit & push updated catalog if changed
+        run: |
+          if [ -n "$(git status --porcelain src/data/saas-catalog.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/saas-catalog.json
+            git commit -m "chore(data): weekly GitHub stars & releases sync"
+            git push
+          else
+            echo "No catalog changes detected."
+          fi

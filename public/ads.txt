@@ -1,0 +1,3 @@
+# SaaS Exit Radar — Authorized Digital Sellers (ads.txt)
+# Replace placeholder publisher ID when Google AdSense is enabled in src/config/monetization.ts.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

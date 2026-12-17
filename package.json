@@ -1,0 +1,24 @@
+{
+  "name": "saas-exit-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Subscription Bleed Calculator & 1-Click Self-Hosted Docker Compose Exit Blueprint Generator",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "sync": "node scripts/sync-github-releases.mjs",
+    "verify": "node scripts/verify-health.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0"
+  }
+}

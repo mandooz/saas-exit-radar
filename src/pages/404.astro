@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`404 — Page Not Found | ${SITE.name}`}
+  description="The SaaS exit blueprint or page you requested could not be found."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container" style="text-align:center; padding-block: 3rem;">
+      <div class="hero-eyebrow">Error 404</div>
+      <h1 style="margin:0.4rem auto 0.8rem; font-size: clamp(2rem, 4vw, 3rem); max-width: 20ch;">
+        Route Off the Radar
+      </h1>
+      <p style="margin:0 auto 1.6rem; color: var(--text-muted); max-width: 52ch;">
+        That SaaS exit playbook doesn&rsquo;t exist or moved. Jump straight back to the interactive subscription bleed
+        calculator or browse our 22 verified exit blueprints.
+      </p>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.75rem;">
+        <a href="/" class="btn btn-primary">Open Bleed Calculator</a>
+        <a href="/stack-builder" class="btn btn-secondary">Launch Stack Builder</a>
+        <a href="/#directory" class="btn btn-ghost">Browse All Exit Guides</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`Contact & Tool Requests | ${SITE.name}`}
+  description={`Report SaaS pricing changes, suggest new open-source self-hosted replacements, or contact the ${SITE.name} FinOps team.`}
+  canonicalPath="/contact"
+>
+  <section class="section">
+    <div class="container prose">
+      <div class="hero-eyebrow">Feedback &amp; Corrections</div>
+      <h1>Contact {SITE.name}</h1>
+      <p>
+        Spotted a SaaS vendor price hike we haven&rsquo;t updated yet, a breaking Docker tag change, or a battle-tested
+        open-source replacement that deserves a playbook? We keep the catalog lean, accurate, and community-verified.
+      </p>
+
+      <div class="kpi-grid" style="margin-block: 1.5rem;">
+        <div class="kpi-card">
+          <span class="kpi-label">Direct Email</span>
+          <a href={`mailto:${SITE.contactEmail}`} style="font-size:1.05rem; font-weight:800; margin-top:0.25rem;">
+            {SITE.contactEmail}
+          </a>
+          <span class="kpi-sub">Pricing corrections, sponsorships, or privacy inquiries.</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Suggest a Tool Pair</span>
+          <a
+            href={`mailto:${SITE.contactEmail}?subject=SaaS%20Exit%20Radar%20Tool%20Suggestion`}
+            style="font-size:1.05rem; font-weight:800; margin-top:0.25rem;"
+          >
+            Submit SaaS &rarr; OSS Pair
+          </a>
+          <span class="kpi-sub">Include the SaaS tier price, GitHub repo, and Docker image tag.</span>
+        </div>
+      </div>
+
+      <h2>Catalog Inclusion Standards</h2>
+      <p>To protect readers from abandoned projects, every open-source replacement added to {SITE.name} must satisfy:</p>
+      <ul>
+        <li>Active upstream commits and tagged releases on GitHub within the past 6 months.</li>
+        <li>Official or maintainer-supported Docker container image suitable for Linux x86_64/ARM64 VPS deployment.</li>
+        <li>Clear, transparent open-source or fair-code license suitable for self-hosted internal business operation.</li>
+        <li>Honest migration difficulty rating and realistic RAM/CPU sizing verified in Docker.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

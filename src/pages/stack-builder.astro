@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExitCalculator from '../components/ExitCalculator.astro';
+import { SITE } from '../config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `Self-Hosted Stack Builder — ${SITE.name}`,
+  url: `${SITE.url}/stack-builder`,
+  description:
+    'Combine multiple self-hosted open-source tools on a single VPS, size exact RAM/CPU capacity, and generate a unified docker-compose.yml, .env.example, and Caddyfile.',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+---
+
+<BaseLayout
+  title={`Self-Hosted Stack Builder & Docker Compose Generator | ${SITE.name}`}
+  description="Interactive multi-app self-hosting stack builder. Calculate 3-year SaaS bleed, size shared PostgreSQL/Redis VPS hardware, and download docker-compose.yml, .env.example, and Caddyfile."
+  canonicalPath="/stack-builder"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">Multi-App Blueprint Workspace</div>
+      <h1>Self-Hosted Stack Builder &amp; Docker Exit Generator</h1>
+      <p class="hero-lead">
+        Select any combination of SaaS replacements below. Shared PostgreSQL 16 and Redis 7 containers are injected only
+        when your selected services require them—never bloated, always wired behind automatic-HTTPS Caddy routes.
+      </p>
+    </div>
+  </section>
+
+  <div class="container" style="padding-bottom: 1.5rem;">
+    <ExitCalculator
+      mode="full"
+      initialSlugs={['zapier', 'slack', 'notion', 'airtable', 'sentry', '1password']}
+      initialTeamSize={SITE.defaultTeamSize}
+      initialHikePct={SITE.defaultAnnualHikePct}
+      instanceId="builder-calc"
+    />
+  </div>
+</BaseLayout>

@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExitCalculator from '../components/ExitCalculator.astro';
+import { SAAS_CATALOG, CATEGORIES, getToolsByCategory, formatStars } from '../lib/catalog';
+import { SITE } from '../config/site';
+
+const totalCatalogStars = SAAS_CATALOG.reduce((sum, t) => sum + t.stars, 0);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+];
+---
+
+<BaseLayout
+  title={`${SITE.name} — Subscription Bleed Calculator & Self-Hosted Docker Exit Blueprints`}
+  description={SITE.description}
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">
+        <span>FinOps Exit Engine</span>
+        <span>&middot;</span>
+        <span>{SAAS_CATALOG.length} Verified SaaS Replacements</span>
+        <span>&middot;</span>
+        <span>{formatStars(totalCatalogStars)}+ Combined GitHub Stars</span>
+      </div>
+      <h1>Stop Paying Compounding Seat Taxes. Generate Your Self-Hosted Exit Stack in 1 Click.</h1>
+      <p class="hero-lead">
+        Toggle the SaaS subscriptions draining your runway, project your 3-year compounded bleed, right-size an exact
+        VPS tier, and export a ready-to-deploy <code>docker-compose.yml</code>, <code>.env.example</code>, and
+        automatic-HTTPS <code>Caddyfile</code>.
+      </p>
+    </div>
+  </section>
+
+  <div class="container">
+    <ExitCalculator
+      mode="full"
+      initialSlugs={['slack', 'notion', 'zapier', 'airtable', 'sentry']}
+      initialTeamSize={SITE.defaultTeamSize}
+      initialHikePct={SITE.defaultAnnualHikePct}
+      instanceId="home-calc"
+    />
+  </div>
+
+  <!-- Categories Directory Grid -->
+  <section class="section" id="directory">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Complete SaaS Exit Directory ({SAAS_CATALOG.length} Playbooks)</h2>
+          <p>
+            Every guide includes pre-sized RAM/CPU budgets, side-by-side comparison tables, step-by-step migration
+            checklists, and a single-tool Docker Compose blueprint.
+          </p>
+        </div>
+        <a href="/stack-builder" class="btn btn-secondary">
+          Open Full-Screen Stack Builder &rarr;
+        </a>
+      </div>
+
+      <div class="category-blocks">
+        {CATEGORIES.map((category) => {
+          const tools = getToolsByCategory(category);
+          return (
+            <div>
+              <h3 style="margin:0 0 0.85rem; font-size:1.05rem; color: var(--accent-bright); letter-spacing:-0.01em;">
+                {category} <span style="color:var(--text-subtle); font-weight:600;">({tools.length})</span>
+              </h3>
+              <div class="directory-grid">
+                {tools.map((tool) => (
+                  <a href={`/replace/${tool.slug}`} class="dir-card">
+                    <div>
+                      <div class="dir-card-title">
+                        <span>
+                          {tool.saasName} &rarr; <span style="color: var(--accent-bright);">{tool.ossName}</span>
+                        </span>
+                        <span class="pill tabular">
+                          {tool.billingModel === 'per-seat'
+                            ? `$${tool.pricePerSeatMonthly}/seat`
+                            : `$${tool.baseMonthly}/mo`}
+                        </span>
+                      </div>
+                      <p class="dir-card-summary" style="margin-top:0.45rem;">
+                        {tool.migrationSummary}
+                      </p>
+                    </div>
+                    <div class="dir-card-foot tabular">
+                      <span>&#9733; {formatStars(tool.stars)} &middot; {tool.ossLicense}</span>
+                      <span>{tool.ramMb} MB RAM &middot; Diff {tool.migrationDifficulty}/10</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- FinOps Trust / Methodology Strip -->
+  <section class="section" style="padding-top:0.5rem;">
+    <div class="container">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:0.9rem;">
+          <div>
+            <h2>How SaaS Exit Radar Sizes Hardware &amp; Savings</h2>
+            <p>Zero hand-waving estimates—every number follows conservative production FinOps rules.</p>
+          </div>
+          <a href="/about" class="btn btn-ghost btn-sm">Read Full Methodology &rarr;</a>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">1. Compounding Renewal Model</span>
+            <span style="font-size:0.88rem; color:var(--text-muted);">
+              Models Year 1 + Year 2 + Year 3 renewals compounded at your chosen vendor price hike (default 8%/yr).
+            </span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">2. Shared DB + 25% Headroom</span>
+            <span style="font-size:0.88rem; color:var(--text-muted);">
+              Adds OS/Caddy overhead, shared Postgres &amp; Redis only when needed, plus a 25% production RAM safety
+              margin.
+            </span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">3. Honest Payback Accounting</span>
+            <span style="font-size:0.88rem; color:var(--text-muted);">
+              Payback days include estimated engineering migration hours ($65/hr) plus initial VPS &amp; domain costs.
+            </span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">4. Weekly GitHub Telemetry</span>
+            <span style="font-size:0.88rem; color:var(--text-muted);">
+              Automated GitHub Actions refresh open-source star counts and latest release tags every Monday at 06:30 UTC.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`Terms of Use | ${SITE.name}`}
+  description={`Terms of use and technical disclaimer for ${SITE.name} FinOps calculations and generated Docker Compose blueprints.`}
+  canonicalPath="/terms"
+>
+  <section class="section">
+    <div class="container prose">
+      <h1>Terms of Use</h1>
+      <p><strong>Effective Date:</strong> January 1, 2026</p>
+      <p>
+        By accessing or using {SITE.name} ({SITE.domain}), you agree to the following terms and technical disclaimers.
+      </p>
+
+      <h2>1. Informational FinOps Estimates</h2>
+      <p>
+        SaaS pricing tiers, VPS monthly rates, RAM/CPU sizing recommendations, and payback timelines shown on{' '}
+        {SITE.name} are good-faith estimates based on published vendor pricing and typical production workloads. Actual
+        costs vary by region, billing cycle, enterprise discounts, traffic concurrency, and storage consumption. Always
+        verify live vendor pricing before making procurement commitments.
+      </p>
+
+      <h2>2. Generated Docker &amp; Infrastructure Blueprints</h2>
+      <p>
+        All generated <code>docker-compose.yml</code>, <code>.env.example</code>, and <code>Caddyfile</code> files are
+        provided &ldquo;as is&rdquo; as starter infrastructure templates. Before deploying to production, you are solely
+        responsible for:
+      </p>
+      <ul>
+        <li>Replacing every <code>CHANGE_ME_*</code> placeholder with cryptographically secure random secrets.</li>
+        <li>Configuring host firewalls (UFW/nftables), SSH hardening, and automated encrypted offsite backups.</li>
+        <li>Reviewing upstream documentation for each open-source project, including multi-container worker requirements or database initialization scripts.</li>
+      </ul>
+
+      <h2>3. Open-Source Licensing &amp; Trademarks</h2>
+      <p>
+        Each self-hosted alternative listed on {SITE.name} is governed by its respective upstream license (e.g., MIT,
+        Apache-2.0, AGPL-3.0, GPL-3.0, BSL-1.1, or Sustainable Use License). You are responsible for ensuring compliance
+        with each project&rsquo;s license terms. All third-party SaaS and open-source product names are trademarks of
+        their respective owners and are used strictly for nominative comparison.
+      </p>
+
+      <h2>4. Limitation of Liability</h2>
+      <p>
+        {SITE.name} is provided without warranties of any kind, express or implied. In no event shall the maintainers be
+        liable for downtime, data loss, misconfiguration, or indirect damages arising from use of the calculator or
+        generated configuration templates.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

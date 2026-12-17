@@ -1,0 +1,930 @@
+---
+import { SAAS_CATALOG, CATEGORIES } from '../lib/catalog';
+import { calculateBleed, calculateToolMonthlyCost, formatUsd, formatUsdPrecise } from '../lib/calculator';
+import { generateBlueprint } from '../lib/blueprint';
+import { MONETIZATION } from '../config/monetization';
+import { SITE } from '../config/site';
+
+interface Props {
+  mode?: 'full' | 'single';
+  initialSlugs?: string[];
+  initialTeamSize?: number;
+  initialHikePct?: number;
+  instanceId?: string;
+}
+
+const {
+  mode = 'full',
+  initialSlugs = ['slack', 'notion', 'zapier', 'airtable', 'sentry'],
+  initialTeamSize = SITE.defaultTeamSize,
+  initialHikePct = SITE.defaultAnnualHikePct,
+  instanceId = 'exit-calc',
+} = Astro.props;
+
+const selectedSet = new Set(initialSlugs);
+const initialTools = SAAS_CATALOG.filter((t) => selectedSet.has(t.slug));
+const initialCalc = calculateBleed(initialTools, initialTeamSize, initialHikePct);
+const initialBlueprint = generateBlueprint(initialTools, 'exit.example.com');
+const sortedInitialTools = [...initialTools].sort(
+  (a, b) => a.migrationDifficulty - b.migrationDifficulty
+);
+const maxBarValue = Math.max(initialCalc.year3SaasUsd, initialCalc.threeYearSelfHostUsd, 1);
+---
+
+<section
+  class="calc-shell"
+  data-exit-calculator
+  data-mode={mode}
+  data-initial-slugs={initialSlugs.join(',')}
+  id={instanceId}
+>
+  <!-- Controls Bar -->
+  <div class="calc-controls-bar" role="region" aria-label="Calculator parameters">
+    <div class="control-group">
+      <div class="control-header">
+        <label for={`${instanceId}-seats-num`}>Team Size (Seats)</label>
+        <span class="pill pill-accent tabular" data-seats-badge>{initialTeamSize} seats</span>
+      </div>
+      <div class="control-row">
+        <input
+          type="range"
+          id={`${instanceId}-seats-range`}
+          class="range-input"
+          min="1"
+          max="200"
+          step="1"
+          value={initialTeamSize}
+          aria-label="Team size slider"
+          data-seats-range
+        />
+        <input
+          type="number"
+          id={`${instanceId}-seats-num`}
+          class="num-input tabular"
+          min="1"
+          max="200"
+          step="1"
+          value={initialTeamSize}
+          data-seats-num
+        />
+      </div>
+      <span class="control-hint">Scales per-seat SaaS bills in real time (1–200 users).</span>
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for={`${instanceId}-hike-num`}>Expected Annual SaaS Price Hike</label>
+        <span class="pill pill-warning tabular" data-hike-badge>{initialHikePct}% / yr</span>
+      </div>
+      <div class="control-row">
+        <input
+          type="range"
+          id={`${instanceId}-hike-range`}
+          class="range-input"
+          min="0"
+          max="25"
+          step="1"
+          value={initialHikePct}
+          aria-label="Annual SaaS price hike percentage slider"
+          data-hike-range
+        />
+        <input
+          type="number"
+          id={`${instanceId}-hike-num`}
+          class="num-input tabular"
+          min="0"
+          max="25"
+          step="1"
+          value={initialHikePct}
+          data-hike-num
+        />
+      </div>
+      <span class="control-hint">Industry median SaaS renewal inflation is 8–12% annually.</span>
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <label for={`${instanceId}-domain`}>Self-Hosted Base Domain</label>
+        <span class="pill">Auto HTTPS</span>
+      </div>
+      <input
+        type="text"
+        id={`${instanceId}-domain`}
+        class="text-input"
+        value="exit.example.com"
+        placeholder="internal.yourcompany.com"
+        autocomplete="off"
+        spellcheck="false"
+        data-domain-input
+      />
+      <span class="control-hint">Injected into your Caddyfile &amp; .env.example subdomains.</span>
+    </div>
+  </div>
+
+  {
+    mode === 'full' && (
+      <div class="card" role="region" aria-label="Select SaaS subscriptions to replace">
+        <div class="selector-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter SaaS tools by category">
+            <button type="button" class="filter-btn is-active" data-category-filter="all">
+              All ({SAAS_CATALOG.length})
+            </button>
+            {CATEGORIES.map((cat) => (
+              <button type="button" class="filter-btn" data-category-filter={cat}>
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div class="preset-bar" role="group" aria-label="Quick stack presets">
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="startup">
+              Startup Core (5)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="growth">
+              Growth &amp; CRM (5)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="infra">
+              Infra &amp; Security (4)
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="all">
+              Select All
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" data-preset="clear">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-grid" data-tool-grid>
+          {SAAS_CATALOG.map((tool) => {
+            const isSelected = selectedSet.has(tool.slug);
+            const liveMonthly = calculateToolMonthlyCost(tool, initialTeamSize);
+            return (
+              <label
+                class:list={['tool-tile', isSelected && 'is-selected']}
+                data-tool-tile={tool.slug}
+                data-category={tool.category}
+              >
+                <div class="tool-tile-top">
+                  <input
+                    type="checkbox"
+                    class="tool-checkbox"
+                    value={tool.slug}
+                    checked={isSelected}
+                    data-tool-checkbox={tool.slug}
+                  />
+                  <div class="tool-names">
+                    <span class="tool-saas">{tool.saasName}</span>
+                    <span class="tool-oss">&rarr; {tool.ossName}</span>
+                  </div>
+                  <span class="tool-cost-live tabular" data-tool-cost={tool.slug}>
+                    {formatUsdPrecise(liveMonthly)}/mo
+                  </span>
+                </div>
+                <div class="tool-meta-row">
+                  <span>
+                    {tool.billingModel === 'per-seat'
+                      ? `$${tool.pricePerSeatMonthly}/seat`
+                      : `Flat $${tool.baseMonthly}/mo`}{' '}
+                    &middot; {tool.ramMb} MB RAM
+                  </span>
+                  <a
+                    href={`/replace/${tool.slug}`}
+                    class="tool-guide-link"
+                    data-stop-toggle
+                  >
+                    Guide &rarr;
+                  </a>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  <!-- Live FinOps KPI Strip -->
+  <div class="kpi-grid" role="region" aria-label="Financial summary" aria-live="polite">
+    <div class="kpi-card">
+      <span class="kpi-label">Current Monthly SaaS</span>
+      <span class="kpi-value tabular" data-kpi-monthly>{formatUsd(initialCalc.currentMonthlyUsd)}</span>
+      <span class="kpi-sub tabular" data-kpi-annual>
+        {formatUsd(initialCalc.currentAnnualUsd)} / yr at Year 1 rates
+      </span>
+    </div>
+
+    <div class="kpi-card is-bleed">
+      <span class="kpi-label">3-Year Cumulative Bleed</span>
+      <span class="kpi-value danger tabular" data-kpi-bleed>
+        {formatUsd(initialCalc.threeYearSaasBleedUsd)}
+      </span>
+      <span class="kpi-sub" data-kpi-bleed-sub>
+        Compounded at {initialHikePct}% annual vendor hike
+      </span>
+    </div>
+
+    <div class="kpi-card is-savings">
+      <span class="kpi-label">3-Year Net Savings</span>
+      <span class="kpi-value accent tabular" data-kpi-savings>
+        {formatUsd(initialCalc.threeYearNetSavingsUsd)}
+      </span>
+      <span class="kpi-sub tabular" data-kpi-selfhost-sub>
+        After {formatUsd(initialCalc.threeYearSelfHostUsd)} (36 mo VPS hosting)
+      </span>
+    </div>
+
+    <div class="kpi-card">
+      <span class="kpi-label">Estimated Payback</span>
+      <span class="kpi-value tabular" data-kpi-payback>
+        {initialCalc.paybackDays > 0 ? `${initialCalc.paybackDays} days` : '—'}
+      </span>
+      <span class="kpi-sub" data-kpi-difficulty>
+        Avg migration difficulty: {initialCalc.avgMigrationDifficulty}/10 (incl. setup hrs)
+      </span>
+    </div>
+  </div>
+
+  <!-- Analytics & Right-Sized VPS Grid -->
+  <div class="analytics-grid">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:1.12rem;">3-Year Subscription Bleed vs. Self-Hosted VPS</h2>
+        <span class="pill tabular" data-selected-count>
+          {initialTools.length} {initialTools.length === 1 ? 'tool' : 'tools'} selected
+        </span>
+      </div>
+
+      <div class="bleed-bars">
+        <div class="bar-row">
+          <div class="bar-row-head">
+            <span>Year 1 SaaS Spend</span>
+            <span class="tabular" data-y1-val>{formatUsd(initialCalc.year1SaasUsd)}</span>
+          </div>
+          <div class="bar-track">
+            <div
+              class="bar-fill bleed"
+              data-y1-bar
+              style={`width: ${Math.min(100, (initialCalc.year1SaasUsd / maxBarValue) * 100).toFixed(1)}%`}
+            />
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-row-head">
+            <span>Year 2 SaaS Spend (+hike)</span>
+            <span class="tabular" data-y2-val>{formatUsd(initialCalc.year2SaasUsd)}</span>
+          </div>
+          <div class="bar-track">
+            <div
+              class="bar-fill bleed"
+              data-y2-bar
+              style={`width: ${Math.min(100, (initialCalc.year2SaasUsd / maxBarValue) * 100).toFixed(1)}%`}
+            />
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-row-head">
+            <span>Year 3 SaaS Spend (compounded)</span>
+            <span class="tabular" data-y3-val>{formatUsd(initialCalc.year3SaasUsd)}</span>
+          </div>
+          <div class="bar-track">
+            <div
+              class="bar-fill bleed"
+              data-y3-bar
+              style={`width: ${Math.min(100, (initialCalc.year3SaasUsd / maxBarValue) * 100).toFixed(1)}%`}
+            />
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-row-head">
+            <span style="color: var(--accent-bright);">3-Year Total Self-Hosted VPS</span>
+            <span class="tabular" style="color: var(--accent-bright);" data-vps3y-val>
+              {formatUsd(initialCalc.threeYearSelfHostUsd)}
+            </span>
+          </div>
+          <div class="bar-track">
+            <div
+              class="bar-fill selfhost"
+              data-vps3y-bar
+              style={`width: ${Math.min(100, Math.max(2, (initialCalc.threeYearSelfHostUsd / maxBarValue) * 100)).toFixed(1)}%`}
+            />
+          </div>
+        </div>
+      </div>
+
+      {
+        mode === 'single' && initialTools[0] && (
+          <div style="margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+            <span style="font-size:0.84rem; color: var(--text-muted);">
+              Want to combine {initialTools[0].ossName} with more self-hosted apps on one shared VPS?
+            </span>
+            <a
+              href={`/stack-builder?tools=${initialTools[0].slug}&seats=${initialTeamSize}&hike=${initialHikePct}`}
+              class="btn btn-secondary btn-sm"
+              data-expand-stack-link
+            >
+              Add Tools in Stack Builder &rarr;
+            </a>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0; font-size:1.12rem;">Right-Sized Self-Hosted VPS Recommendation</h2>
+      <div class="spec-pills" data-infra-pills>
+        <span class="pill pill-info tabular">
+          RAM: {(initialCalc.totalRamMb / 1024).toFixed(1)} GB ({initialCalc.totalRamMb} MB incl. 25% headroom)
+        </span>
+        <span class="pill pill-info tabular">
+          CPU: {initialCalc.totalCpuCores} vCPU
+        </span>
+        <span class="pill pill-accent">Caddy Auto-HTTPS</span>
+        {initialCalc.needsPostgres && <span class="pill pill-accent">Shared Postgres 16</span>}
+        {initialCalc.needsRedis && <span class="pill pill-accent">Shared Redis 7</span>}
+      </div>
+
+      <div class="vps-cards" data-vps-list>
+        {initialCalc.vpsRecommendation.providers.map((provider) => (
+          <div class="vps-card">
+            <div>
+              <div class="vps-name">
+                {provider.name} &mdash; {provider.planName}
+              </div>
+              <div class="vps-specs tabular">
+                {provider.ramGb} GB RAM &middot; {provider.vcpu} vCPU &middot; {provider.nvmeGb} GB NVMe &middot; {provider.badge}
+              </div>
+            </div>
+            <div class="vps-price-col">
+              <span class="vps-price tabular">${provider.monthlyUsd}/mo</span>
+              <a
+                href={provider.url}
+                target="_blank"
+                rel={MONETIZATION.affiliates.enabled ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
+                class="btn btn-secondary btn-sm"
+              >
+                Specs &rarr;
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {
+        MONETIZATION.affiliates.enabled && (
+          <p style="margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--text-subtle);">
+            {MONETIZATION.affiliates.disclosureText}
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- 1-Click Dynamic Blueprint Generator -->
+  <div class="blueprint-card" role="region" aria-label="1-Click Docker Compose Blueprint Generator">
+    <div class="blueprint-header">
+      <div>
+        <h2 style="margin:0; font-size:1.15rem;">1-Click Production Exit Blueprint</h2>
+        <p style="margin:0.15rem 0 0; font-size:0.82rem; color:var(--text-muted);">
+          Dynamically assembled for your exact tool stack with shared DBs &amp; automatic Let&rsquo;s Encrypt TLS.
+        </p>
+      </div>
+
+      <div class="blueprint-tabs" role="tablist" aria-label="Blueprint files">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-blueprint-tab="compose"
+        >
+          docker-compose.yml
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-blueprint-tab="env"
+        >
+          .env.example
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-blueprint-tab="caddy"
+        >
+          Caddyfile
+        </button>
+      </div>
+
+      <div class="blueprint-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-copy-btn>
+          Copy File
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-download-btn>
+          Download File
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-download-all-btn>
+          Download All 3
+        </button>
+      </div>
+    </div>
+
+    <pre class="code-viewer"><code data-blueprint-code>{initialBlueprint.dockerCompose}</code></pre>
+  </div>
+
+  <!-- Ordered Migration Checklist -->
+  <div class="card" role="region" aria-label="Ordered Migration Sequence">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem;">
+      <div>
+        <h2 style="margin:0; font-size:1.12rem;">Recommended Migration Order (Easiest Wins First)</h2>
+        <p style="margin:0.2rem 0 0; font-size:0.84rem; color:var(--text-muted);">
+          Sorted by ascending migration difficulty so your team cuts SaaS spend quickly with minimal disruption.
+        </p>
+      </div>
+      <span class="pill pill-accent tabular" data-checklist-difficulty>
+        Avg Difficulty: {initialCalc.avgMigrationDifficulty}/10
+      </span>
+    </div>
+
+    <ol class="checklist" data-migration-checklist>
+      {sortedInitialTools.map((tool, index) => (
+        <li class="checklist-item">
+          <span class="step-num tabular">{index + 1}</span>
+          <div>
+            <div class="step-title">
+              Replace {tool.saasName} &rarr; {tool.ossName}{' '}
+              <a href={`/replace/${tool.slug}`} style="font-size:0.8rem; font-weight:600; margin-left:0.35rem;">
+                Full Playbook &rarr;
+              </a>
+            </div>
+            <div class="step-desc">{tool.migrationSummary}</div>
+          </div>
+          <span
+            class:list={[
+              'pill tabular',
+              tool.migrationDifficulty <= 3
+                ? 'pill-accent'
+                : tool.migrationDifficulty <= 5
+                  ? 'pill-warning'
+                  : 'pill-danger',
+            ]}
+          >
+            {tool.migrationDifficulty}/10
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { SAAS_CATALOG } from '../lib/catalog';
+  import { calculateBleed, calculateToolMonthlyCost, formatUsd, formatUsdPrecise } from '../lib/calculator';
+  import { generateBlueprint } from '../lib/blueprint';
+  import { MONETIZATION } from '../config/monetization';
+
+  type BlueprintTab = 'compose' | 'env' | 'caddy';
+
+  const PRESETS: Record<string, string[]> = {
+    startup: ['slack', 'notion', 'zapier', 'airtable', 'sentry'],
+    growth: ['hubspot', 'intercom', 'mailchimp', 'typeform', 'calendly'],
+    infra: ['auth0', 'datadog', '1password', 'mixpanel'],
+    all: SAAS_CATALOG.map((t) => t.slug),
+    clear: [],
+  };
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function triggerDownload(filename: string, content: string): void {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function initCalculator(root: HTMLElement): void {
+    const mode = root.dataset.mode === 'single' ? 'single' : 'full';
+    const initialSlugsRaw = (root.dataset.initialSlugs ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const validSlugSet = new Set(SAAS_CATALOG.map((t) => t.slug));
+    const selectedSlugs = new Set<string>(initialSlugsRaw.filter((s) => validSlugSet.has(s)));
+
+    const seatsRange = root.querySelector<HTMLInputElement>('[data-seats-range]');
+    const seatsNum = root.querySelector<HTMLInputElement>('[data-seats-num]');
+    const seatsBadge = root.querySelector<HTMLElement>('[data-seats-badge]');
+    const hikeRange = root.querySelector<HTMLInputElement>('[data-hike-range]');
+    const hikeNum = root.querySelector<HTMLInputElement>('[data-hike-num]');
+    const hikeBadge = root.querySelector<HTMLElement>('[data-hike-badge]');
+    const domainInput = root.querySelector<HTMLInputElement>('[data-domain-input]');
+
+    const kpiMonthly = root.querySelector<HTMLElement>('[data-kpi-monthly]');
+    const kpiAnnual = root.querySelector<HTMLElement>('[data-kpi-annual]');
+    const kpiBleed = root.querySelector<HTMLElement>('[data-kpi-bleed]');
+    const kpiBleedSub = root.querySelector<HTMLElement>('[data-kpi-bleed-sub]');
+    const kpiSavings = root.querySelector<HTMLElement>('[data-kpi-savings]');
+    const kpiSelfhostSub = root.querySelector<HTMLElement>('[data-kpi-selfhost-sub]');
+    const kpiPayback = root.querySelector<HTMLElement>('[data-kpi-payback]');
+    const kpiDifficulty = root.querySelector<HTMLElement>('[data-kpi-difficulty]');
+    const selectedCount = root.querySelector<HTMLElement>('[data-selected-count]');
+
+    const y1Val = root.querySelector<HTMLElement>('[data-y1-val]');
+    const y2Val = root.querySelector<HTMLElement>('[data-y2-val]');
+    const y3Val = root.querySelector<HTMLElement>('[data-y3-val]');
+    const vps3yVal = root.querySelector<HTMLElement>('[data-vps3y-val]');
+    const y1Bar = root.querySelector<HTMLElement>('[data-y1-bar]');
+    const y2Bar = root.querySelector<HTMLElement>('[data-y2-bar]');
+    const y3Bar = root.querySelector<HTMLElement>('[data-y3-bar]');
+    const vps3yBar = root.querySelector<HTMLElement>('[data-vps3y-bar]');
+
+    const infraPills = root.querySelector<HTMLElement>('[data-infra-pills]');
+    const vpsList = root.querySelector<HTMLElement>('[data-vps-list]');
+    const checklistEl = root.querySelector<HTMLElement>('[data-migration-checklist]');
+    const checklistDiff = root.querySelector<HTMLElement>('[data-checklist-difficulty]');
+    const expandStackLink = root.querySelector<HTMLAnchorElement>('[data-expand-stack-link]');
+
+    const codeEl = root.querySelector<HTMLElement>('[data-blueprint-code]');
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-btn]');
+    const downloadBtn = root.querySelector<HTMLButtonElement>('[data-download-btn]');
+    const downloadAllBtn = root.querySelector<HTMLButtonElement>('[data-download-all-btn]');
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-blueprint-tab]'));
+
+    let teamSize = Number(seatsNum?.value ?? 15) || 15;
+    let annualHikePct = Number(hikeNum?.value ?? 8);
+    let baseDomain = domainInput?.value || 'exit.example.com';
+    let activeTab: BlueprintTab = 'compose';
+    let currentBlueprint = generateBlueprint([], baseDomain);
+
+    // Hydrate from URL query params in full mode (?tools=zapier,slack&seats=25&hike=10)
+    if (mode === 'full') {
+      const params = new URLSearchParams(window.location.search);
+      const qTools = params.get('tools');
+      if (qTools) {
+        const parsed = qTools
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => validSlugSet.has(s));
+        if (parsed.length > 0) {
+          selectedSlugs.clear();
+          parsed.forEach((s) => selectedSlugs.add(s));
+        }
+      }
+      const qSeats = Number(params.get('seats'));
+      if (Number.isFinite(qSeats) && qSeats >= 1 && qSeats <= 200) {
+        teamSize = Math.round(qSeats);
+      }
+      const qHike = Number(params.get('hike'));
+      if (Number.isFinite(qHike) && qHike >= 0 && qHike <= 25) {
+        annualHikePct = Math.round(qHike);
+      }
+    }
+
+    function syncControlInputs(): void {
+      if (seatsRange) seatsRange.value = String(teamSize);
+      if (seatsNum) seatsNum.value = String(teamSize);
+      if (seatsBadge) seatsBadge.textContent = `${teamSize} ${teamSize === 1 ? 'seat' : 'seats'}`;
+      if (hikeRange) hikeRange.value = String(annualHikePct);
+      if (hikeNum) hikeNum.value = String(annualHikePct);
+      if (hikeBadge) hikeBadge.textContent = `${annualHikePct}% / yr`;
+    }
+
+    function getActiveContent(): { filename: string; content: string } {
+      if (activeTab === 'env') {
+        return { filename: '.env.example', content: currentBlueprint.envExample };
+      }
+      if (activeTab === 'caddy') {
+        return { filename: 'Caddyfile', content: currentBlueprint.caddyfile };
+      }
+      return { filename: 'docker-compose.yml', content: currentBlueprint.dockerCompose };
+    }
+
+    function renderActiveBlueprintTab(): void {
+      const { content } = getActiveContent();
+      if (codeEl) codeEl.textContent = content;
+      tabBtns.forEach((btn) => {
+        const isCurrent = btn.dataset.blueprintTab === activeTab;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+    }
+
+    function renderAll(): void {
+      syncControlInputs();
+
+      const selectedTools = SAAS_CATALOG.filter((tool) => selectedSlugs.has(tool.slug));
+      const calc = calculateBleed(selectedTools, teamSize, annualHikePct);
+      currentBlueprint = generateBlueprint(selectedTools, baseDomain);
+
+      // Update tool selector tiles & live per-tool monthly costs
+      if (mode === 'full') {
+        SAAS_CATALOG.forEach((tool) => {
+          const tile = root.querySelector<HTMLElement>(`[data-tool-tile="${tool.slug}"]`);
+          const cb = root.querySelector<HTMLInputElement>(`[data-tool-checkbox="${tool.slug}"]`);
+          const costEl = root.querySelector<HTMLElement>(`[data-tool-cost="${tool.slug}"]`);
+          const isSelected = selectedSlugs.has(tool.slug);
+          if (tile) tile.classList.toggle('is-selected', isSelected);
+          if (cb) cb.checked = isSelected;
+          if (costEl) {
+            costEl.textContent = `${formatUsdPrecise(calculateToolMonthlyCost(tool, teamSize))}/mo`;
+          }
+        });
+      }
+
+      // KPIs
+      if (kpiMonthly) kpiMonthly.textContent = formatUsd(calc.currentMonthlyUsd);
+      if (kpiAnnual) {
+        kpiAnnual.textContent = `${formatUsd(calc.currentAnnualUsd)} / yr at Year 1 rates`;
+      }
+      if (kpiBleed) kpiBleed.textContent = formatUsd(calc.threeYearSaasBleedUsd);
+      if (kpiBleedSub) {
+        kpiBleedSub.textContent = `Compounded at ${annualHikePct}% annual vendor hike`;
+      }
+      if (kpiSavings) kpiSavings.textContent = formatUsd(calc.threeYearNetSavingsUsd);
+      if (kpiSelfhostSub) {
+        kpiSelfhostSub.textContent = `After ${formatUsd(calc.threeYearSelfHostUsd)} (36 mo VPS hosting)`;
+      }
+      if (kpiPayback) {
+        if (selectedTools.length === 0) {
+          kpiPayback.textContent = '—';
+        } else if (calc.paybackDays > 0) {
+          kpiPayback.textContent = `${calc.paybackDays} days`;
+        } else {
+          kpiPayback.textContent = 'SaaS cheaper';
+        }
+      }
+      if (kpiDifficulty) {
+        kpiDifficulty.textContent =
+          selectedTools.length > 0
+            ? `Avg migration difficulty: ${calc.avgMigrationDifficulty}/10 (incl. setup hrs)`
+            : 'Select tools to estimate migration effort';
+      }
+      if (selectedCount) {
+        selectedCount.textContent = `${selectedTools.length} ${selectedTools.length === 1 ? 'tool' : 'tools'} selected`;
+      }
+
+      // Bars
+      const maxBar = Math.max(calc.year3SaasUsd, calc.threeYearSelfHostUsd, 1);
+      if (y1Val) y1Val.textContent = formatUsd(calc.year1SaasUsd);
+      if (y2Val) y2Val.textContent = formatUsd(calc.year2SaasUsd);
+      if (y3Val) y3Val.textContent = formatUsd(calc.year3SaasUsd);
+      if (vps3yVal) vps3yVal.textContent = formatUsd(calc.threeYearSelfHostUsd);
+      if (y1Bar) y1Bar.style.width = `${Math.min(100, (calc.year1SaasUsd / maxBar) * 100).toFixed(1)}%`;
+      if (y2Bar) y2Bar.style.width = `${Math.min(100, (calc.year2SaasUsd / maxBar) * 100).toFixed(1)}%`;
+      if (y3Bar) y3Bar.style.width = `${Math.min(100, (calc.year3SaasUsd / maxBar) * 100).toFixed(1)}%`;
+      if (vps3yBar) {
+        vps3yBar.style.width =
+          selectedTools.length > 0
+            ? `${Math.min(100, Math.max(2, (calc.threeYearSelfHostUsd / maxBar) * 100)).toFixed(1)}%`
+            : '0%';
+      }
+
+      if (expandStackLink && selectedTools[0]) {
+        expandStackLink.href = `/stack-builder?tools=${encodeURIComponent(selectedTools[0].slug)}&seats=${teamSize}&hike=${annualHikePct}`;
+      }
+
+      // Infra pills & VPS list
+      if (infraPills) {
+        if (selectedTools.length === 0) {
+          infraPills.innerHTML = '<span class="pill">Select at least one tool to size VPS hardware</span>';
+        } else {
+          const pills: string[] = [
+            `<span class="pill pill-info tabular">RAM: ${(calc.totalRamMb / 1024).toFixed(1)} GB (${calc.totalRamMb} MB incl. 25% headroom)</span>`,
+            `<span class="pill pill-info tabular">CPU: ${calc.totalCpuCores} vCPU</span>`,
+            '<span class="pill pill-accent">Caddy Auto-HTTPS</span>',
+          ];
+          if (calc.needsPostgres) {
+            pills.push('<span class="pill pill-accent">Shared Postgres 16</span>');
+          }
+          if (calc.needsRedis) {
+            pills.push('<span class="pill pill-accent">Shared Redis 7</span>');
+          }
+          infraPills.innerHTML = pills.join('');
+        }
+      }
+
+      if (vpsList) {
+        if (calc.vpsRecommendation.providers.length === 0) {
+          vpsList.innerHTML =
+            '<div class="notice-box">Toggle any SaaS subscription above to see right-sized 4GB / 8GB / 16GB VPS hosting tiers.</div>';
+        } else {
+          const relAttr = MONETIZATION.affiliates.enabled
+            ? 'noopener noreferrer sponsored'
+            : 'noopener noreferrer';
+          vpsList.innerHTML = calc.vpsRecommendation.providers
+            .map(
+              (p) => `
+              <div class="vps-card">
+                <div>
+                  <div class="vps-name">${escapeHtml(p.name)} &mdash; ${escapeHtml(p.planName)}</div>
+                  <div class="vps-specs tabular">${p.ramGb} GB RAM &middot; ${p.vcpu} vCPU &middot; ${p.nvmeGb} GB NVMe &middot; ${escapeHtml(p.badge)}</div>
+                </div>
+                <div class="vps-price-col">
+                  <span class="vps-price tabular">$${p.monthlyUsd}/mo</span>
+                  <a href="${escapeHtml(p.url)}" target="_blank" rel="${relAttr}" class="btn btn-secondary btn-sm">Specs &rarr;</a>
+                </div>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      // Migration Checklist
+      if (checklistDiff) {
+        checklistDiff.textContent = `Avg Difficulty: ${calc.avgMigrationDifficulty}/10`;
+      }
+      if (checklistEl) {
+        if (selectedTools.length === 0) {
+          checklistEl.innerHTML =
+            '<li class="notice-box">Select one or more SaaS subscriptions to generate your ordered migration sequence.</li>';
+        } else {
+          const ordered = [...selectedTools].sort(
+            (a, b) => a.migrationDifficulty - b.migrationDifficulty
+          );
+          checklistEl.innerHTML = ordered
+            .map((tool, idx) => {
+              const badgeClass =
+                tool.migrationDifficulty <= 3
+                  ? 'pill-accent'
+                  : tool.migrationDifficulty <= 5
+                    ? 'pill-warning'
+                    : 'pill-danger';
+              return `
+                <li class="checklist-item">
+                  <span class="step-num tabular">${idx + 1}</span>
+                  <div>
+                    <div class="step-title">
+                      Replace ${escapeHtml(tool.saasName)} &rarr; ${escapeHtml(tool.ossName)}
+                      <a href="/replace/${escapeHtml(tool.slug)}" style="font-size:0.8rem; font-weight:600; margin-left:0.35rem;">Full Playbook &rarr;</a>
+                    </div>
+                    <div class="step-desc">${escapeHtml(tool.migrationSummary)}</div>
+                  </div>
+                  <span class="pill tabular ${badgeClass}">${tool.migrationDifficulty}/10</span>
+                </li>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      renderActiveBlueprintTab();
+    }
+
+    // Bind controls
+    seatsRange?.addEventListener('input', () => {
+      teamSize = Math.max(1, Math.min(200, Number(seatsRange.value) || 1));
+      renderAll();
+    });
+
+    seatsNum?.addEventListener('input', () => {
+      const parsed = Number(seatsNum.value);
+      if (Number.isFinite(parsed)) {
+        teamSize = Math.max(1, Math.min(200, Math.round(parsed)));
+        renderAll();
+      }
+    });
+
+    hikeRange?.addEventListener('input', () => {
+      annualHikePct = Math.max(0, Math.min(25, Number(hikeRange.value) || 0));
+      renderAll();
+    });
+
+    hikeNum?.addEventListener('input', () => {
+      const parsed = Number(hikeNum.value);
+      if (Number.isFinite(parsed)) {
+        annualHikePct = Math.max(0, Math.min(25, Math.round(parsed)));
+        renderAll();
+      }
+    });
+
+    domainInput?.addEventListener('input', () => {
+      baseDomain = domainInput.value;
+      renderAll();
+    });
+
+    // Bind tool checkboxes
+    root.querySelectorAll<HTMLInputElement>('[data-tool-checkbox]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          selectedSlugs.add(cb.value);
+        } else {
+          selectedSlugs.delete(cb.value);
+        }
+        renderAll();
+      });
+    });
+
+    // Prevent Guide links inside labels from toggling checkboxes
+    root.querySelectorAll<HTMLElement>('[data-stop-toggle]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.stopPropagation();
+      });
+    });
+
+    // Bind category filter buttons
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.categoryFilter ?? 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        root.querySelectorAll<HTMLElement>('[data-tool-tile]').forEach((tile) => {
+          const visible = category === 'all' || tile.dataset.category === category;
+          tile.classList.toggle('hidden', !visible);
+        });
+      });
+    });
+
+    // Bind presets
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset ?? '';
+        const list = PRESETS[key];
+        if (!list) return;
+        selectedSlugs.clear();
+        list.forEach((slug) => selectedSlugs.add(slug));
+        renderAll();
+      });
+    });
+
+    // Blueprint tabs
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.blueprintTab as BlueprintTab | undefined;
+        if (tab === 'compose' || tab === 'env' || tab === 'caddy') {
+          activeTab = tab;
+          renderActiveBlueprintTab();
+        }
+      });
+    });
+
+    // Copy active file
+    copyBtn?.addEventListener('click', async () => {
+      const { content } = getActiveContent();
+      const orig = copyBtn.textContent;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(content);
+          copyBtn.textContent = 'Copied!';
+        } else if (codeEl) {
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          copyBtn.textContent = 'Selected (Ctrl+C)';
+        }
+      } catch {
+        if (codeEl) {
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+        }
+        copyBtn.textContent = 'Selected (Ctrl+C)';
+      } finally {
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1800);
+      }
+    });
+
+    // Download active file
+    downloadBtn?.addEventListener('click', () => {
+      const { filename, content } = getActiveContent();
+      triggerDownload(filename, content);
+    });
+
+    // Download all 3 files
+    downloadAllBtn?.addEventListener('click', () => {
+      triggerDownload('docker-compose.yml', currentBlueprint.dockerCompose);
+      setTimeout(() => triggerDownload('.env.example', currentBlueprint.envExample), 220);
+      setTimeout(() => triggerDownload('Caddyfile', currentBlueprint.caddyfile), 440);
+    });
+
+    renderAll();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-exit-calculator]').forEach(initCalculator);
+</script>

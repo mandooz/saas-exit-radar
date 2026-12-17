@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SAAS_CATALOG } from '../lib/catalog';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`About & FinOps Methodology | ${SITE.name}`}
+  description="How SaaS Exit Radar models compounding 3-year SaaS bleed, right-sizes self-hosted VPS hardware, calculates migration payback, and keeps open-source release data fresh."
+  canonicalPath="/about"
+>
+  <section class="section">
+    <div class="container prose">
+      <div class="hero-eyebrow">Transparent Methodology</div>
+      <h1>About {SITE.name}</h1>
+      <p>
+        {SITE.name} is an independent FinOps &amp; self-hosting toolkit built for founders, CTOs, DevOps engineers, and
+        bootstrapped teams tired of watching per-seat SaaS renewals eat 10–15% more of their margin every year.
+      </p>
+      <p>
+        Instead of generic &ldquo;top 10 open-source alternatives&rdquo; blog spam, every tool profile in our catalog
+        ({SAAS_CATALOG.length} verified SaaS-to-OSS pairs) backs a live financial model and a deterministic,
+        production-structured Docker blueprint generator.
+      </p>
+
+      <h2>1. Compounding 3-Year SaaS Bleed Formula</h2>
+      <p>
+        Most companies budget SaaS at Year 1 list prices and get blindsided by renewal price hikes and seat creep.
+        Our calculator projects three full years of spend:
+      </p>
+      <ul>
+        <li><strong>Year 1:</strong> Current monthly spend &times; 12 (per-seat tools scale linearly with team size; flat-tier tools reflect realistic team/growth plans).</li>
+        <li><strong>Year 2:</strong> Year 1 &times; (1 + Annual Price Hike %).</li>
+        <li><strong>Year 3:</strong> Year 1 &times; (1 + Annual Price Hike %)<sup>2</sup>.</li>
+      </ul>
+
+      <h2>2. Conservative VPS Hardware Sizing (+25% Headroom)</h2>
+      <p>
+        Running out of RAM on an under-sized server causes OOM kills and ruins self-hosting confidence. Our engine adds:
+      </p>
+      <ul>
+        <li>Base Linux OS + Caddy reverse proxy overhead (384 MB RAM, 0.25 vCPU).</li>
+        <li>Shared PostgreSQL 16 (512 MB RAM, 0.35 vCPU) — included <em>only</em> if at least one selected app requires Postgres.</li>
+        <li>Shared Redis 7 (192 MB RAM, 0.15 vCPU) — included <em>only</em> if at least one selected app requires Redis.</li>
+        <li>Per-application container memory and CPU budgets, multiplied by a <strong>1.25&times; production safety margin</strong>.</li>
+      </ul>
+
+      <h2>3. Engineering-Adjusted Payback Time</h2>
+      <p>
+        Switching tools is never literally &ldquo;free&rdquo;—engineering time has real opportunity cost. Our payback
+        metric accounts for estimated migration hours (scaled by each tool&rsquo;s 1–10 difficulty rating at $65/hour)
+        plus initial VPS and domain expenses divided by your net monthly savings. If SaaS is genuinely cheaper for a
+        tiny 1-seat setup, the calculator tells you honestly.
+      </p>
+
+      <h2>4. Automated Weekly GitHub Release Sync</h2>
+      <p>
+        Every Monday at 06:30 UTC, an automated GitHub Actions pipeline queries the GitHub REST API to refresh star
+        counts, latest release tags, and sync timestamps for all {SAAS_CATALOG.length} open-source repositories, runs
+        strict dataset integrity checks, and rebuilds the static site automatically.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

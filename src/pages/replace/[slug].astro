@@ -1,0 +1,268 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExitCalculator from '../../components/ExitCalculator.astro';
+import { SAAS_CATALOG, getRelatedTools, formatStars } from '../../lib/catalog';
+import { SITE } from '../../config/site';
+import type { SaasTool } from '../../types/saas';
+
+export function getStaticPaths() {
+  return SAAS_CATALOG.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: SaasTool;
+}
+
+const { tool } = Astro.props;
+const relatedTools = getRelatedTools(tool, 4);
+const pageUrl = `${SITE.url}/replace/${tool.slug}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: `Replace ${tool.saasName}`, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: tool.ossName,
+    applicationCategory: tool.category,
+    operatingSystem: 'Linux, Docker',
+    softwareVersion: tool.latestVersion,
+    url: `https://github.com/${tool.ossRepo}`,
+    description: `${tool.ossName} is an open-source (${tool.ossLicense}) self-hosted alternative to ${tool.saasName}. ${tool.migrationSummary}`,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: tool.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+];
+
+const syncedDate = tool.lastSyncedAt.slice(0, 10);
+---
+
+<BaseLayout
+  title={`Replace ${tool.saasName} with ${tool.ossName} — 3-Year Cost & Docker Exit Blueprint | ${SITE.name}`}
+  description={`Calculate 3-year savings replacing ${tool.saasName} with self-hosted ${tool.ossName} (${tool.ossLicense}). Get exact VPS RAM/CPU specs, migration steps, and 1-click docker-compose.yml.`}
+  canonicalPath={`/replace/${tool.slug}`}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/#directory">Exit Guides</a>
+        <span>/</span>
+        <span aria-current="page">Replace {tool.saasName}</span>
+      </nav>
+
+      <div class="spec-pills" style="margin-top:0; margin-bottom:0.85rem;">
+        <span class="pill pill-accent">{tool.category}</span>
+        <span class="pill tabular">&#9733; {formatStars(tool.stars)} GitHub Stars</span>
+        <span class="pill tabular">Release: {tool.latestVersion}</span>
+        <span class="pill">License: {tool.ossLicense}</span>
+        <span
+          class:list={[
+            'pill tabular',
+            tool.migrationDifficulty <= 3
+              ? 'pill-accent'
+              : tool.migrationDifficulty <= 5
+                ? 'pill-warning'
+                : 'pill-danger',
+          ]}
+        >
+          Migration Difficulty: {tool.migrationDifficulty}/10
+        </span>
+      </div>
+
+      <h1>Replace {tool.saasName} with Self-Hosted {tool.ossName}</h1>
+      <p class="hero-lead">
+        {tool.migrationSummary}{' '}
+        {tool.ossAltNote ? tool.ossAltNote : ''}
+      </p>
+    </div>
+  </section>
+
+  <!-- Pre-Selected Interactive Calculator & Single-Tool Docker Blueprint -->
+  <div class="container">
+    <ExitCalculator
+      mode="single"
+      initialSlugs={[tool.slug]}
+      initialTeamSize={SITE.defaultTeamSize}
+      initialHikePct={tool.annualHikePct}
+      instanceId={`tool-calc-${tool.slug}`}
+    />
+  </div>
+
+  <!-- Side-by-Side Comparison Table -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>{tool.saasName} vs. Self-Hosted {tool.ossName} — Side-by-Side</h2>
+          <p>
+            Baseline benchmark uses {tool.saasName} {tool.saasTierNote} vs. running{' '}
+            <code>{tool.dockerImage}</code> on your own VPS.
+          </p>
+        </div>
+        <a
+          href={`https://github.com/${tool.ossRepo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+        >
+          GitHub: {tool.ossRepo} &rarr;
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col">{tool.saasName} (SaaS)</th>
+              <th scope="col">{tool.ossName} (Self-Hosted OSS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pricing Model</strong></td>
+              <td class="tabular">
+                {tool.billingModel === 'per-seat'
+                  ? `$${tool.pricePerSeatMonthly}/seat/month (${tool.saasTierNote})`
+                  : `$${tool.baseMonthly}/month flat tier (${tool.saasTierNote})`}
+              </td>
+              <td class="compare-oss-col">
+                $0 software license ({tool.ossLicense}) &middot; Flat VPS infrastructure only
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Hardware Footprint</strong></td>
+              <td>Vendor-managed multi-tenant cloud</td>
+              <td class="compare-oss-col tabular">
+                ~{tool.ramMb} MB RAM &middot; {tool.cpuCores} vCPU
+                {tool.needsPostgres ? ' · PostgreSQL' : ''}
+                {tool.needsRedis ? ' · Redis' : ''}
+                {!tool.needsPostgres && !tool.needsRedis ? ' · Embedded Storage' : ''}
+              </td>
+            </tr>
+            {tool.comparisonPoints.map((row) => (
+              <tr>
+                <td><strong>{row.feature}</strong></td>
+                <td>{row.saas}</td>
+                <td class="compare-oss-col">{row.oss}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detailed Migration Playbook -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:1rem;">
+          <div>
+            <h2>Step-by-Step {tool.saasName} &rarr; {tool.ossName} Migration Playbook</h2>
+            <p>{tool.migrationNotes}</p>
+          </div>
+          <span class="pill tabular">Synced {syncedDate}</span>
+        </div>
+
+        <ol class="checklist">
+          {tool.migrationSteps.map((step, idx) => (
+            <li class="checklist-item" style="grid-template-columns: auto 1fr;">
+              <span class="step-num tabular">{idx + 1}</span>
+              <div style="font-size:0.93rem; color: var(--text);">{step}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical FAQs -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Frequently Asked Questions: Self-Hosting {tool.ossName}</h2>
+          <p>Operational answers covering migrations, resource sizing, and licensing.</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {tool.faqs.map((faq, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{faq.question}</summary>
+            <p class="faq-answer">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Exit Guides -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>More Self-Hosted Exit Blueprints</h2>
+          <p>Bundle multiple replacements onto a single VPS to slash hosting overhead per app.</p>
+        </div>
+        <a href="/stack-builder" class="btn btn-primary btn-sm">
+          Build Combined Stack &rarr;
+        </a>
+      </div>
+
+      <div class="directory-grid">
+        {relatedTools.map((rel) => (
+          <a href={`/replace/${rel.slug}`} class="dir-card">
+            <div>
+              <div class="dir-card-title">
+                <span>
+                  {rel.saasName} &rarr; <span style="color: var(--accent-bright);">{rel.ossName}</span>
+                </span>
+                <span class="pill tabular">
+                  {rel.billingModel === 'per-seat'
+                    ? `$${rel.pricePerSeatMonthly}/seat`
+                    : `$${rel.baseMonthly}/mo`}
+                </span>
+              </div>
+              <p class="dir-card-summary" style="margin-top:0.45rem;">
+                {rel.migrationSummary}
+              </p>
+            </div>
+            <div class="dir-card-foot tabular">
+              <span>&#9733; {formatStars(rel.stars)} &middot; {rel.ossLicense}</span>
+              <span>{rel.ramMb} MB RAM</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

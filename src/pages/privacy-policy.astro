@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy policy for ${SITE.name}. All SaaS spend calculations and Docker Compose blueprints execute 100% client-side in your browser.`}
+  canonicalPath="/privacy-policy"
+>
+  <section class="section">
+    <div class="container prose">
+      <h1>Privacy Policy</h1>
+      <p><strong>Effective Date:</strong> January 1, 2026</p>
+      <p>
+        {SITE.name} ({SITE.domain}) respects your privacy and operational confidentiality. Your company&rsquo;s SaaS
+        spend, team headcount, internal subdomains, and generated Docker configurations belong solely to you.
+      </p>
+
+      <h2>1. 100% Client-Side Computation</h2>
+      <p>
+        All calculator inputs—including selected SaaS tools, seat counts, annual price hike assumptions, custom base
+        domains, and generated <code>docker-compose.yml</code>, <code>.env.example</code>, and <code>Caddyfile</code>{' '}
+        blueprints—are processed strictly inside your local web browser using static JavaScript. None of your inputs
+        are transmitted to or stored on our servers.
+      </p>
+
+      <h2>2. Local Browser Storage</h2>
+      <p>
+        We store only a single preference key (<code>ser-theme</code>) in your browser&rsquo;s{' '}
+        <code>localStorage</code> to remember your light or dark display preference across visits. No advertising
+        identifiers or cross-site tracking cookies are set by our core application.
+      </p>
+
+      <h2>3. Hosting Logs &amp; Third-Party Links</h2>
+      <p>
+        Standard static CDN infrastructure may process transient server request logs (IP address, user agent, requested
+        path) strictly for security, abuse prevention, and uptime reliability. Outbound links to GitHub repositories or
+        VPS providers (such as Hetzner, Hostinger, or DigitalOcean) are governed by those external providers&rsquo;
+        respective privacy policies.
+      </p>
+
+      <h2>4. Future Advertising or Affiliate Disclosures</h2>
+      <p>
+        If optional display advertising (such as Google AdSense) or affiliate referral links are enabled in the future,
+        they will be clearly disclosed in our interface and this policy will be updated accordingly.
+      </p>
+
+      <h2>5. Contact</h2>
+      <p>
+        Questions regarding privacy may be sent to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

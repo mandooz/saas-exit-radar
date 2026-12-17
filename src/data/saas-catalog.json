@@ -1,0 +1,1746 @@
+[
+  {
+    "slug": "slack",
+    "saasName": "Slack",
+    "saasTierNote": "Pro / Business+ blend ($8.75–$12.50/seat)",
+    "category": "Collaboration & Docs",
+    "pricePerSeatMonthly": 8.75,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 8,
+    "ossName": "Mattermost",
+    "ossAltNote": "Team Edition is MIT/Apache-2.0 with unlimited message history and Slack-compatible webhooks.",
+    "ossRepo": "mattermost/mattermost",
+    "ossLicense": "MIT / Apache-2.0",
+    "dockerImage": "mattermost/mattermost-team-edition:latest",
+    "dockerPort": 8065,
+    "subdomain": "chat",
+    "ramMb": 768,
+    "cpuCores": 0.5,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Direct Slack ZIP archive import preserves channels, users, and message history.",
+    "migrationNotes": "Export your Slack workspace as a ZIP bundle (channels, users, DMs on Business+), convert via mmetl, and bulk-import into Mattermost. Incoming webhook URLs share Slack payload syntax, minimizing bot rewrites.",
+    "migrationSteps": [
+      "Export workspace history and user directory from Slack Workspace Settings -> Import/Export Data.",
+      "Provision Mattermost with PostgreSQL and configure SMTP credentials for invite emails.",
+      "Convert the Slack export bundle using the official mmetl CLI tool into Mattermost JSONL format.",
+      "Run mmctl import upload and mmctl import process to restore channels, threads, and attachments.",
+      "Update CI/CD and alerting webhooks to your self-hosted Mattermost incoming webhook endpoints."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Message History Retention",
+        "saas": "90-day cap on Free; per-seat billing for archive",
+        "oss": "Unlimited message & file retention forever"
+      },
+      {
+        "feature": "Webhook & Bot Compatibility",
+        "saas": "Proprietary Bolt API + paid workflow caps",
+        "oss": "Slack-compatible incoming webhooks & Go/REST plugins"
+      },
+      {
+        "feature": "Data Sovereignty & Compliance",
+        "saas": "Vendor-hosted AWS multi-tenant cloud",
+        "oss": "100% self-hosted Postgres + local or S3 object storage"
+      },
+      {
+        "feature": "Guest & Contractor Seats",
+        "saas": "Billed per active member",
+        "oss": "Unlimited seats on Team Edition at zero marginal cost"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can Mattermost import my existing Slack channels and chat history?",
+        "answer": "Yes. Mattermost ships the official mmetl migration CLI that converts Slack's native ZIP export into bulk-import JSONL bundles, restoring public channels, user mentions, and message timestamps."
+      },
+      {
+        "question": "Do Slack incoming webhooks work without changing alert payloads?",
+        "answer": "Most monitoring and CI/CD tools (GitHub Actions, Grafana, Prometheus, Sentry) send Slack-formatted JSON payloads that Mattermost accepts out of the box when you swap the webhook URL."
+      },
+      {
+        "question": "How much RAM does Mattermost need for a 30-person team?",
+        "answer": "Mattermost Team Edition runs smoothly on ~768 MB RAM plus a shared PostgreSQL instance. For teams uploading heavy media files, attach S3-compatible object storage (like Cloudflare R2 or MinIO)."
+      }
+    ],
+    "envVars": [
+      "MM_SQLSETTINGS_DRIVERNAME=postgres",
+      "MM_SQLSETTINGS_DATASOURCE=postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/mattermost?sslmode=disable",
+      "MM_SERVICESETTINGS_SITEURL=https://chat.${BASE_DOMAIN}"
+    ],
+    "volumes": [
+      "mattermost_data:/mattermost/data",
+      "mattermost_config:/mattermost/config"
+    ],
+    "stars": 39869,
+    "latestVersion": "v12.2.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "notion",
+    "saasName": "Notion",
+    "saasTierNote": "Plus / Business Plan ($12/seat avg)",
+    "category": "Collaboration & Docs",
+    "pricePerSeatMonthly": 12,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 10,
+    "ossName": "Outline",
+    "ossAltNote": "Also consider AppFlowy if your team prioritizes offline local-first desktop databases over fast team wikis.",
+    "ossRepo": "outline/outline",
+    "ossLicense": "BSL-1.1",
+    "dockerImage": "docker.getoutline.com/outlinewiki/outline:latest",
+    "dockerPort": 3000,
+    "subdomain": "wiki",
+    "ramMb": 640,
+    "cpuCores": 0.5,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Native Notion Markdown ZIP importer preserves nested pages, headings, and assets.",
+    "migrationNotes": "Outline requires an OIDC/SSO provider (Authentik, Google, or Slack OAuth) for sign-in, plus S3-compatible storage (or local file storage mode). Its built-in Notion Markdown import pulls nested collections cleanly.",
+    "migrationSteps": [
+      "In Notion, export your workspace using Markdown & CSV format (include subpages).",
+      "Configure an OIDC provider (such as self-hosted Authentik or Google Workspace OAuth) in Outline .env.",
+      "Deploy Outline with shared PostgreSQL, Redis, and S3/local file storage volumes.",
+      "Upload the Notion export ZIP directly inside Outline Settings -> Import.",
+      "Re-create complex Notion relational views inside NocoDB if you rely on heavy database tables."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Search & Page Speed",
+        "saas": "Noticeable lag on large workspaces",
+        "oss": "Instant Postgres full-text search & snappy React editor"
+      },
+      {
+        "feature": "Per-Seat Expansion Cost",
+        "saas": "$12–$18/user/month plus AI add-ons",
+        "oss": "Flat server cost for unlimited editors and viewers"
+      },
+      {
+        "feature": "Markdown Portability",
+        "saas": "Proprietary block format; messy exports",
+        "oss": "Clean native Markdown documents & REST/RPC API"
+      },
+      {
+        "feature": "Authentication & SSO",
+        "saas": "SAML SSO gated behind Business/Enterprise tier",
+        "oss": "Native OIDC / SAML included out of the box"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Outline support importing pages directly from Notion?",
+        "answer": "Yes. Outline has a built-in Notion importer that parses Notion's Markdown & CSV ZIP export and reconstructs your nested document hierarchy and embedded images."
+      },
+      {
+        "question": "What if my team uses Notion primarily for relational databases rather than wikis?",
+        "answer": "Pair Outline (for crisp team docs & SOPs) with NocoDB (for relational spreadsheets and Kanban boards), or evaluate AppFlowy if you want an all-in-one Notion clone."
+      },
+      {
+        "question": "Why does Outline need an OIDC or OAuth provider?",
+        "answer": "Outline delegates authentication to an external identity provider (like Google, Microsoft Entra, or self-hosted Authentik) rather than storing raw passwords, keeping enterprise SSO secure by default."
+      }
+    ],
+    "envVars": [
+      "OUTLINE_SECRET_KEY=CHANGE_ME_64_CHAR_HEX_SECRET",
+      "OUTLINE_UTILS_SECRET=CHANGE_ME_64_CHAR_HEX_UTILS",
+      "OUTLINE_URL=https://wiki.${BASE_DOMAIN}",
+      "OUTLINE_FILE_STORAGE=local"
+    ],
+    "volumes": [
+      "outline_storage:/var/lib/outline/data"
+    ],
+    "stars": 41594,
+    "latestVersion": "v1.13.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "zapier",
+    "saasName": "Zapier",
+    "saasTierNote": "Team Plan (2,000–10,000 tasks/mo)",
+    "category": "Automation & Internal Tools",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 103.5,
+    "billingModel": "flat-tier",
+    "annualHikePct": 11,
+    "ossName": "n8n",
+    "ossAltNote": "Fair-code Sustainable Use License; free for internal company automation with 400+ built-in nodes and native JS/Python.",
+    "ossRepo": "n8n-io/n8n",
+    "ossLicense": "Sustainable Use License",
+    "dockerImage": "docker.n8n.io/n8nio/n8n:latest",
+    "dockerPort": 5678,
+    "subdomain": "n8n",
+    "ramMb": 768,
+    "cpuCores": 0.5,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 4,
+    "migrationSummary": "Eliminates per-task overage fees; rebuild top high-volume Zaps first for instant ROI.",
+    "migrationNotes": "Sort your Zaps by monthly task consumption and migrate the top 20% first—they usually account for 80% of Zapier spend. n8n handles branching, loops, webhooks, and custom JavaScript/Python nodes without multiplying task counts.",
+    "migrationSteps": [
+      "Audit Zapier Task History to identify the top 10 highest-volume Zaps burning task quotas.",
+      "Deploy n8n behind Caddy HTTPS so external webhook triggers have valid TLS URLs immediately.",
+      "Recreate OAuth2 and API key credentials inside n8n's encrypted credential vault.",
+      "Rebuild and shadow-test high-volume Zaps in n8n using webhook payloads before pausing Zapier.",
+      "Enable execution pruning (EXECUTIONS_DATA_MAX_AGE) so PostgreSQL stays compact over time."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Task Execution Billing",
+        "saas": "Charged per step/task; loops explode monthly bills",
+        "oss": "Unlimited workflow executions bound only by VPS CPU/RAM"
+      },
+      {
+        "feature": "Code & AI Agent Flexibility",
+        "saas": "Restricted Code steps & paid table/path add-ons",
+        "oss": "Full JS/Python nodes, LangChain AI agents, and HTTP requests"
+      },
+      {
+        "feature": "Data Privacy",
+        "saas": "Sensitive customer payloads transit Zapier servers",
+        "oss": "Payloads stay strictly inside your private VPC/VPS"
+      },
+      {
+        "feature": "Error Debugging",
+        "saas": "Task history retention limited by plan tier",
+        "oss": "Full JSON payload inspection & replay from any node"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is n8n legally free to self-host for my business?",
+        "answer": "Yes. n8n's Sustainable Use License permits free self-hosting for internal business automations, data pipelines, and client consulting—restrictions apply only to white-labeling n8n itself as a competing SaaS."
+      },
+      {
+        "question": "How fast does migrating from Zapier to n8n pay for itself?",
+        "answer": "Most teams paying $100–$400/month on Zapier recover their entire VPS hosting cost within the first 5 to 15 days after moving their top high-volume Zaps."
+      },
+      {
+        "question": "Can n8n handle thousands of webhook executions per hour on a small VPS?",
+        "answer": "Yes. On a 4GB–8GB VPS backed by PostgreSQL, a single n8n instance comfortably processes tens of thousands of daily webhook executions, and scales horizontally with Redis queue mode if needed."
+      }
+    ],
+    "envVars": [
+      "N8N_HOST=n8n.${BASE_DOMAIN}",
+      "N8N_PROTOCOL=https",
+      "WEBHOOK_URL=https://n8n.${BASE_DOMAIN}/",
+      "N8N_ENCRYPTION_KEY=CHANGE_ME_32_CHAR_HEX_KEY",
+      "DB_TYPE=postgresdb",
+      "DB_POSTGRESDB_HOST=postgres",
+      "DB_POSTGRESDB_DATABASE=n8n",
+      "DB_POSTGRESDB_USER=postgres",
+      "DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}"
+    ],
+    "volumes": [
+      "n8n_data:/home/node/.n8n"
+    ],
+    "stars": 214402,
+    "latestVersion": "n8n@3.6.5",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "airtable",
+    "saasName": "Airtable",
+    "saasTierNote": "Team Plan ($24/seat/mo)",
+    "category": "Automation & Internal Tools",
+    "pricePerSeatMonthly": 24,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 12,
+    "ossName": "NocoDB",
+    "ossAltNote": "Connects directly to PostgreSQL tables and includes native Airtable Base import.",
+    "ossRepo": "nocodb/nocodb",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "nocodb/nocodb:latest",
+    "dockerPort": 8080,
+    "subdomain": "nocodb",
+    "ramMb": 512,
+    "cpuCores": 0.4,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 4,
+    "migrationSummary": "Built-in Airtable sync & import pulls schemas, views, and attachments straight into Postgres.",
+    "migrationNotes": "NocoDB sits directly atop real PostgreSQL tables—meaning you break free from Airtable's 50,000-row limits while retaining grid, gallery, Kanban, and form views plus REST APIs.",
+    "migrationSteps": [
+      "Generate an Airtable Personal Access Token with schema and record read permissions.",
+      "Launch NocoDB backed by PostgreSQL with a strong NC_AUTH_JWT_SECRET.",
+      "Use NocoDB's Import External Source -> Airtable wizard to migrate bases, tables, and attachments.",
+      "Recreate Airtable automations as n8n webhook triggers fired by NocoDB record events.",
+      "Share role-scoped view URLs with your team without paying $24/seat for occasional editors."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Record Caps",
+        "saas": "50,000 records/base on Team; strict attachment limits",
+        "oss": "Millions of rows backed directly by PostgreSQL"
+      },
+      {
+        "feature": "Seat Pricing",
+        "saas": "$24–$54 per collaborator/month",
+        "oss": "Unlimited team collaborators on your own VPS"
+      },
+      {
+        "feature": "API Rate Limits",
+        "saas": "5 requests/second per base cap",
+        "oss": "No artificial vendor throttling; direct SQL access available"
+      },
+      {
+        "feature": "Vendor Lock-in",
+        "saas": "Proprietary base engine & formula dialect",
+        "oss": "Standard SQL tables readable by BI tools and scripts"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does NocoDB import existing Airtable bases automatically?",
+        "answer": "Yes. NocoDB includes a native Airtable importer that reads your Airtable API token and copies tables, column types, links, and attachments into your Postgres-backed workspace."
+      },
+      {
+        "question": "Can BI tools like Grafana or Metabase query NocoDB data directly?",
+        "answer": "Because NocoDB stores your bases inside standard PostgreSQL tables, any SQL client, backup script, or BI dashboard can query your data directly with zero API throttling."
+      },
+      {
+        "question": "How are Airtable automations replaced in NocoDB?",
+        "answer": "NocoDB supports built-in webhooks on row insert, update, and delete. Connect those webhooks directly to self-hosted n8n for far richer automation logic than Airtable Automations."
+      }
+    ],
+    "envVars": [
+      "NC_DB=pg://postgres:5432?u=postgres&p=${POSTGRES_PASSWORD}&d=nocodb",
+      "NC_AUTH_JWT_SECRET=CHANGE_ME_32_CHAR_JWT_SECRET",
+      "NC_PUBLIC_URL=https://nocodb.${BASE_DOMAIN}"
+    ],
+    "volumes": [
+      "nocodb_data:/usr/app/data"
+    ],
+    "stars": 65748,
+    "latestVersion": "2026.11.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "calendly",
+    "saasName": "Calendly",
+    "saasTierNote": "Teams Plan ($16/seat/mo)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 16,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 8,
+    "ossName": "Cal.com",
+    "ossAltNote": "White-label scheduling with round-robin routing, Google/Outlook calendar sync, and Zoom/Jitsi integration.",
+    "ossRepo": "calcom/cal.com",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "calcom/cal.com:latest",
+    "dockerPort": 3000,
+    "subdomain": "cal",
+    "ramMb": 1024,
+    "cpuCores": 0.6,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Zero per-seat fees for sales & support routing with full custom domain white-labeling.",
+    "migrationNotes": "Cal.com replaces Calendly's per-seat team scheduling with full white-label booking pages under cal.yourdomain.com. Budget ~1 GB RAM for the Next.js container and configure Google/Microsoft OAuth apps for live two-way calendar sync.",
+    "migrationSteps": [
+      "Create a Google Cloud or Microsoft Entra OAuth client for two-way calendar availability sync.",
+      "Deploy Cal.com with PostgreSQL and configure NEXTAUTH_SECRET and CALENDSO_ENCRYPTION_KEY.",
+      "Recreate your core event types (15m intro, 30m discovery, round-robin demo) and availability schedules.",
+      "Connect SMTP credentials for booking confirmations, reminders, and ICS calendar attachments.",
+      "Update website embed snippets and email signature booking links to https://cal.yourdomain.com."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "White-Label Custom Domain",
+        "saas": "Locked to calendly.com URLs with branding",
+        "oss": "Native custom subdomain (cal.yourdomain.com) with zero vendor badge"
+      },
+      {
+        "feature": "Team & Round-Robin Seats",
+        "saas": "$16–$20/seat/month for every rep",
+        "oss": "Unlimited team schedules & booking pages"
+      },
+      {
+        "feature": "Calendar & Video Integrations",
+        "saas": "Google, Outlook, Zoom, Teams",
+        "oss": "Google, Outlook, CalDAV, Zoom, Google Meet, Jitsi"
+      },
+      {
+        "feature": "Webhook & CRM Sync",
+        "saas": "Webhooks gated behind paid tiers",
+        "oss": "Native webhooks + direct Twenty CRM / n8n routing"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does self-hosted Cal.com sync two-way with Google Calendar and Outlook?",
+        "answer": "Yes. Once you add your own Google Cloud or Microsoft OAuth credentials in the environment config, Cal.com checks real-time busy slots and creates invites directly on team calendars."
+      },
+      {
+        "question": "Can I embed self-hosted Cal.com widgets on my marketing site?",
+        "answer": "Yes. Cal.com provides inline embeds, floating popups, and element-click triggers served straight from your own domain."
+      },
+      {
+        "question": "How much RAM should I allocate to Cal.com in Docker?",
+        "answer": "Allocate at least 1 GB RAM for Cal.com's Node/Next.js runtime plus shared PostgreSQL memory so booking pages load instantaneously under traffic spikes."
+      }
+    ],
+    "envVars": [
+      "DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/calcom",
+      "NEXT_PUBLIC_WEBAPP_URL=https://cal.${BASE_DOMAIN}",
+      "NEXTAUTH_SECRET=CHANGE_ME_32_CHAR_NEXTAUTH_SECRET",
+      "CALENDSO_ENCRYPTION_KEY=CHANGE_ME_32_CHAR_ENCRYPTION_KEY"
+    ],
+    "volumes": [],
+    "stars": 50912,
+    "latestVersion": "v6.2.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "mixpanel",
+    "saasName": "Mixpanel",
+    "saasTierNote": "Growth Plan (1M–2M events/mo)",
+    "category": "Analytics & Observability",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 89,
+    "billingModel": "flat-tier",
+    "annualHikePct": 10,
+    "ossName": "Umami",
+    "ossAltNote": "Ultra-lightweight MIT web & custom-event analytics (~150MB RAM). See Plausible if you also want GA360-style marketing attribution.",
+    "ossRepo": "umami-software/umami",
+    "ossLicense": "MIT",
+    "dockerImage": "ghcr.io/umami-software/umami:postgresql-latest",
+    "dockerPort": 3000,
+    "subdomain": "umami",
+    "ramMb": 256,
+    "cpuCores": 0.25,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 2,
+    "migrationSummary": "Drop-in 2 KB cookieless script with custom events, funnels, and zero GDPR consent banners.",
+    "migrationNotes": "Umami runs comfortably in just 256 MB RAM alongside PostgreSQL. Replace Mixpanel's heavy SDK with Umami's 2 KB tracker script and map key product actions using umami.track('event_name', payload).",
+    "migrationSteps": [
+      "Deploy Umami connected to PostgreSQL and set APP_SECRET in your .env file.",
+      "Add your domains in the Umami dashboard and copy the lightweight 2 KB tracking script.",
+      "Replace Mixpanel/GA client tags on your frontend and map custom conversion events via umami.track().",
+      "Configure Funnels and Retention reports in Umami for your core activation steps.",
+      "Set up automated nightly PostgreSQL pg_dump backups to keep full historical event ownership."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Monthly Event Overages",
+        "saas": "Steep per-MTU / per-event overage spikes",
+        "oss": "Zero per-event fees; store millions of events in Postgres"
+      },
+      {
+        "feature": "Client Script Weight",
+        "saas": "Heavy 35–60 KB tracking bundle",
+        "oss": "Under 2 KB script with near-zero Core Web Vitals impact"
+      },
+      {
+        "feature": "Privacy & Cookie Consent",
+        "saas": "Uses persistent cookies & third-party telemetry",
+        "oss": "100% cookieless, GDPR/CCPA friendly out of the box"
+      },
+      {
+        "feature": "Server Footprint",
+        "saas": "Cloud-only multi-tenant SaaS",
+        "oss": "Tiny ~256 MB RAM container + shared Postgres"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can Umami track custom SaaS product events and funnels like Mixpanel?",
+        "answer": "Yes. Modern Umami supports custom event properties via umami.track(), multi-step conversion funnels, user session journeys, and retention tables."
+      },
+      {
+        "question": "Will ad blockers block my self-hosted Umami script?",
+        "answer": "When proxied under your own first-party subdomain (e.g., stats.yourdomain.com) with a custom script filename via TRACKER_SCRIPT_NAME, first-party collection remains highly accurate while staying fully privacy-respecting."
+      },
+      {
+        "question": "How does Umami compare to Plausible Analytics?",
+        "answer": "Umami is MIT-licensed and runs purely on PostgreSQL (~256 MB RAM), making it ideal for single-VPS stacks. Plausible adds ClickHouse for very high-traffic marketing sites."
+      }
+    ],
+    "envVars": [
+      "DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/umami",
+      "DATABASE_TYPE=postgresql",
+      "APP_SECRET=CHANGE_ME_32_CHAR_UMAMI_SECRET"
+    ],
+    "volumes": [],
+    "stars": 40859,
+    "latestVersion": "v3.5.1",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "google-analytics",
+    "saasName": "Google Analytics 360 / Hotjar",
+    "saasTierNote": "Privacy-Compliant Marketing Analytics Tier",
+    "category": "Analytics & Observability",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 79,
+    "billingModel": "flat-tier",
+    "annualHikePct": 9,
+    "ossName": "Plausible CE",
+    "ossAltNote": "Cookieless, EU-friendly web analytics with Search Console integration and clean single-page executive dashboards.",
+    "ossRepo": "plausible/analytics",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "ghcr.io/plausible/community-edition:v2.1",
+    "dockerPort": 8000,
+    "subdomain": "analytics",
+    "ramMb": 768,
+    "cpuCores": 0.5,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 3,
+    "migrationSummary": "Replaces bloated GA4/tag-manager suites with a <1 KB privacy-first dashboard.",
+    "migrationNotes": "Plausible Community Edition uses PostgreSQL for metadata and ClickHouse for ultra-fast time-series queries (if running standalone, follow Plausible's ClickHouse sidecar note). Eliminates cookie banners and third-party ad-tech data sharing.",
+    "migrationSteps": [
+      "Provision Plausible CE with PostgreSQL (and a ClickHouse container for high-volume event ingestion).",
+      "Generate a 64-byte SECRET_KEY_BASE and set BASE_URL to https://analytics.yourdomain.com.",
+      "Add your properties and drop the <1 KB Plausible script tag into your site <head>.",
+      "Define custom goals (signups, checkout clicks, outbound links) and connect Google Search Console.",
+      "Remove legacy GA4 / GTM containers to cut JavaScript main-thread blocking time."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Script Performance",
+        "saas": "GA4 + GTM adds 80–150 KB of JS overhead",
+        "oss": "Under 1 KB script — improves Lighthouse & Core Web Vitals"
+      },
+      {
+        "feature": "Data Ownership",
+        "saas": "Feeds ad-network profiles & samples high traffic",
+        "oss": "100% unsampled first-party ownership on your server"
+      },
+      {
+        "feature": "GDPR / Cookie Banners",
+        "saas": "Requires invasive consent banners in EU/UK",
+        "oss": "No cookies, no personal data stored, no consent banner required"
+      },
+      {
+        "feature": "Dashboard Clarity",
+        "saas": "Complex GA4 reports requiring Looker Studio",
+        "oss": "Clean single-screen real-time executive dashboard"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Plausible Community Edition require ClickHouse in addition to PostgreSQL?",
+        "answer": "Yes—Plausible stores accounts and sites in PostgreSQL and pageview/event metrics in ClickHouse. Add the lightweight clickhouse/clickhouse-server service when deploying Plausible in production."
+      },
+      {
+        "question": "Can I import historical Google Analytics data into Plausible?",
+        "answer": "Yes. Plausible provides an official Google Analytics importer that connects via OAuth and pulls historical traffic stats into your self-hosted dashboard."
+      },
+      {
+        "question": "Does removing GA4 improve website SEO and speed?",
+        "answer": "Replacing heavy GA4/GTM bundles with Plausible's <1 KB script eliminates third-party DNS lookups and reduces Total Blocking Time (TBT), directly helping Core Web Vitals."
+      }
+    ],
+    "envVars": [
+      "BASE_URL=https://analytics.${BASE_DOMAIN}",
+      "SECRET_KEY_BASE=CHANGE_ME_64_CHAR_BASE64_SECRET",
+      "DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/plausible"
+    ],
+    "volumes": [],
+    "stars": 30125,
+    "latestVersion": "v3.2.2",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "mailchimp",
+    "saasName": "Mailchimp",
+    "saasTierNote": "Standard Plan (10,000 contacts)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 135,
+    "billingModel": "flat-tier",
+    "annualHikePct": 11,
+    "ossName": "Listmonk",
+    "ossAltNote": "Blazing-fast Go binary sending 100k+ emails/hour via Amazon SES, Postmark, or Brevo SMTP for ~$0.10 per 1,000 emails.",
+    "ossRepo": "knadh/listmonk",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "listmonk/listmonk:latest",
+    "dockerPort": 9000,
+    "subdomain": "mail",
+    "ramMb": 128,
+    "cpuCores": 0.2,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 3,
+    "migrationSummary": "Cuts newsletter & audience costs by 95%+ by pairing Listmonk with raw SES/SMTP relay.",
+    "migrationNotes": "Mailchimp charges aggressively for stored contacts—even unsubscribed ones. Export your audience CSV, import into Listmonk in seconds, and connect Amazon SES ($0.10 per 1,000 emails) or Postmark SMTP with verified SPF/DKIM/DMARC DNS records.",
+    "migrationSteps": [
+      "Export active subscribers and unsubscribes/bounces as separate CSV files from Mailchimp.",
+      "Configure SPF, DKIM, and DMARC DNS records on an SMTP relay (Amazon SES, Postmark, or Mailgun).",
+      "Deploy Listmonk with PostgreSQL (run initial --install schema setup once on first boot).",
+      "Import your subscriber CSV and immediately blocklist previous unsubscribes/bounces to protect sender reputation.",
+      "Migrate newsletter HTML templates and wire Listmonk's public subscribe API into your signup forms."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Pricing at 50k Contacts",
+        "saas": "$350–$500+/month regardless of send frequency",
+        "oss": "$0 software + ~$5 for 50k emails via Amazon SES"
+      },
+      {
+        "feature": "Performance & Footprint",
+        "saas": "Slow browser dashboard with upsell banners",
+        "oss": "Single Go binary using ~64–128 MB RAM"
+      },
+      {
+        "feature": "Bounce & Unsubscribe Hygiene",
+        "saas": "Charges for inactive/duplicate list entries",
+        "oss": "Clean SQL blocklists + automated SES bounce webhooks"
+      },
+      {
+        "feature": "Transactional & Broadcast API",
+        "saas": "Requires separate Mandrill paid add-on",
+        "oss": "Unified REST API for both broadcasts and transactional mail"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Listmonk send emails directly from my VPS IP?",
+        "answer": "No—and you shouldn't send bulk mail from a raw VPS IP. Connect Listmonk to a high-deliverability SMTP relay like Amazon SES ($0.10/1,000 emails), Postmark, or Brevo for inbox placement."
+      },
+      {
+        "question": "Can Listmonk handle 100,000+ subscribers on a tiny server?",
+        "answer": "Yes. Written in Go and backed by PostgreSQL, Listmonk routinely runs on under 128 MB of RAM while dispatching hundreds of thousands of personalized emails."
+      },
+      {
+        "question": "Does Listmonk support open tracking, click tracking, and double opt-in?",
+        "answer": "Yes. Listmonk ships built-in double opt-in, GDPR data export/delete links, bounce processing, and optional privacy-friendly click and open analytics."
+      }
+    ],
+    "envVars": [
+      "LISTMONK_app__address=0.0.0.0:9000",
+      "LISTMONK_db__host=postgres",
+      "LISTMONK_db__port=5432",
+      "LISTMONK_db__user=postgres",
+      "LISTMONK_db__password=${POSTGRES_PASSWORD}",
+      "LISTMONK_db__database=listmonk"
+    ],
+    "volumes": [
+      "listmonk_uploads:/listmonk/uploads"
+    ],
+    "stars": 24728,
+    "latestVersion": "v7.0.0-beta.3",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "typeform",
+    "saasName": "Typeform",
+    "saasTierNote": "Business Plan (10,000 responses/mo)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 99,
+    "billingModel": "flat-tier",
+    "annualHikePct": 9,
+    "ossName": "Formbricks",
+    "ossAltNote": "Modern conversational forms plus in-app micro-surveys, NPS widgets, and conditional logic.",
+    "ossRepo": "formbricks/formbricks",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "ghcr.io/formbricks/formbricks:latest",
+    "dockerPort": 3000,
+    "subdomain": "forms",
+    "ramMb": 640,
+    "cpuCores": 0.4,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 2,
+    "migrationSummary": "Zero response caps, native conditional logic, and clean conversational link & in-app surveys.",
+    "migrationNotes": "Typeform penalizes growth with strict monthly response limits ($99+/mo for 10k responses). Formbricks delivers sleek one-question-at-a-time link surveys AND in-product React/JS micro-surveys with webhooks into n8n or NocoDB.",
+    "migrationSteps": [
+      "Inventory active Typeform links, embeds, and webhook/Zapier destinations.",
+      "Deploy Formbricks with PostgreSQL and generate 32-byte NEXTAUTH_SECRET and ENCRYPTION_KEY values.",
+      "Recreate your high-converting lead and onboarding forms using Formbricks' visual logic builder.",
+      "Point Formbricks webhooks directly to n8n, Twenty CRM, or Slack/Mattermost alerts.",
+      "Swap Typeform iframe/link URLs across landing pages and onboarding emails."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Monthly Response Limits",
+        "saas": "Strict response quotas; overages force tier upgrades",
+        "oss": "Unlimited forms and unlimited monthly responses"
+      },
+      {
+        "feature": "In-App Micro-Surveys",
+        "saas": "Link/embed forms only",
+        "oss": "Both link forms and targeted in-app NPS/CSAT popups"
+      },
+      {
+        "feature": "Custom Branding",
+        "saas": "Removing Typeform badge requires higher paid plans",
+        "oss": "Full custom domain and branding control"
+      },
+      {
+        "feature": "Data Compliance",
+        "saas": "Responses stored on Typeform cloud servers",
+        "oss": "PII stays strictly inside your encrypted PostgreSQL DB"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Formbricks support Typeform-style one-question-at-a-time conversational flows?",
+        "answer": "Yes. Formbricks Link Surveys render sleek, keyboard-navigable step-by-step forms with conditional skip logic, hidden fields, and custom brand colors."
+      },
+      {
+        "question": "Can I route Formbricks submissions into my CRM or Slack automatically?",
+        "answer": "Yes. Formbricks includes native webhooks and direct integrations so every form submission can trigger n8n workflows, update NocoDB, or ping Mattermost."
+      },
+      {
+        "question": "How long does migrating from Typeform usually take?",
+        "answer": "Most teams migrate their top 5–10 forms in a single afternoon because Formbricks' visual builder mirrors conversational logic cleanly."
+      }
+    ],
+    "envVars": [
+      "DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/formbricks",
+      "WEBAPP_URL=https://forms.${BASE_DOMAIN}",
+      "NEXTAUTH_URL=https://forms.${BASE_DOMAIN}",
+      "NEXTAUTH_SECRET=CHANGE_ME_32_CHAR_HEX_SECRET",
+      "ENCRYPTION_KEY=CHANGE_ME_32_CHAR_HEX_ENCRYPTION",
+      "CRON_SECRET=CHANGE_ME_32_CHAR_CRON_SECRET"
+    ],
+    "volumes": [
+      "formbricks_uploads:/home/nextjs/apps/web/uploads"
+    ],
+    "stars": 13403,
+    "latestVersion": "6.3.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "intercom",
+    "saasName": "Intercom",
+    "saasTierNote": "Essential / Advanced Seat ($39–$99/seat)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 39,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 12,
+    "ossName": "Chatwoot",
+    "ossAltNote": "Omnichannel live chat, shared email inbox, WhatsApp/Messenger integration, and public help center.",
+    "ossRepo": "chatwoot/chatwoot",
+    "ossLicense": "MIT",
+    "dockerImage": "chatwoot/chatwoot:latest",
+    "dockerPort": 3000,
+    "subdomain": "support",
+    "ramMb": 1024,
+    "cpuCores": 0.6,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Eliminates Intercom's steep per-seat & resolution surcharges with omnichannel support + Help Center.",
+    "migrationNotes": "Intercom bills escalate rapidly with seat counts and Fin AI per-resolution fees. Chatwoot gives you live website chat, shared support@ email inboxes, canned responses, and a self-hosted Help Center backed by Postgres + Redis.",
+    "migrationSteps": [
+      "Export Intercom contacts, tags, and Help Center articles via CSV/API.",
+      "Deploy Chatwoot (Rails web + Sidekiq worker) connected to shared PostgreSQL and Redis.",
+      "Connect your support@yourdomain.com IMAP/SMTP inbox and custom Help Center portal.",
+      "Import contacts and recreate saved replies, routing rules, and team escalation queues.",
+      "Replace the Intercom JavaScript snippet in your app with the Chatwoot widget script."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Per-Agent & Resolution Pricing",
+        "saas": "$39–$139/seat + $0.99 per AI resolution",
+        "oss": "Unlimited support agents, zero per-ticket fees"
+      },
+      {
+        "feature": "Omnichannel Inboxes",
+        "saas": "Live chat, email, social (add-on fees)",
+        "oss": "Website widget, email, WhatsApp, Telegram, API channels"
+      },
+      {
+        "feature": "Help Center / Knowledge Base",
+        "saas": "Bundled with Intercom branding on base tiers",
+        "oss": "Custom-domain SEO help portals included"
+      },
+      {
+        "feature": "AI Copilot Integration",
+        "saas": "Locked to Intercom Fin per-resolution billing",
+        "oss": "Bring your own LLM API key or webhook agent via n8n"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Chatwoot include both live chat and a shared email helpdesk?",
+        "answer": "Yes. Chatwoot unifies website live chat, shared support email addresses, WhatsApp, and API channels into a single collaborative inbox with internal private notes."
+      },
+      {
+        "question": "Can I host a public Help Center knowledge base inside Chatwoot?",
+        "answer": "Yes. Chatwoot ships built-in Help Center portals with custom domains, categories, search, and clean SEO markup."
+      },
+      {
+        "question": "Why does Chatwoot require both PostgreSQL and Redis?",
+        "answer": "PostgreSQL stores conversations, contacts, and articles, while Redis powers real-time ActionCable WebSockets and Sidekiq background jobs (email ingestion, webhooks, notifications)."
+      }
+    ],
+    "envVars": [
+      "FRONTEND_URL=https://support.${BASE_DOMAIN}",
+      "SECRET_KEY_BASE=CHANGE_ME_64_CHAR_HEX_SECRET",
+      "POSTGRES_HOST=postgres",
+      "POSTGRES_USERNAME=postgres",
+      "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}",
+      "POSTGRES_DATABASE=chatwoot",
+      "REDIS_URL=redis://redis:6379"
+    ],
+    "volumes": [
+      "chatwoot_storage:/app/storage"
+    ],
+    "stars": 41569,
+    "latestVersion": "v4.20.3",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "dropbox",
+    "saasName": "Dropbox",
+    "saasTierNote": "Business Standard ($15/seat/mo)",
+    "category": "Collaboration & Docs",
+    "pricePerSeatMonthly": 15,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 8,
+    "ossName": "Nextcloud",
+    "ossAltNote": "Self-hosted file sync, desktop/mobile clients, password-protected external share links, and S3 object storage.",
+    "ossRepo": "nextcloud/server",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "nextcloud:29-apache",
+    "dockerPort": 80,
+    "subdomain": "files",
+    "ramMb": 768,
+    "cpuCores": 0.5,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 4,
+    "migrationSummary": "Full desktop/mobile file sync + team folders backed by cheap VPS NVMe or S3 object storage.",
+    "migrationNotes": "Pair Nextcloud with an S3-compatible bucket (Backblaze B2, Cloudflare R2, or Hetzner Object Storage) for multi-terabyte storage at ~$5–$15/TB/month instead of paying $15/user/month on Dropbox.",
+    "migrationSteps": [
+      "Provision Nextcloud with PostgreSQL, Redis (for fast file locking), and an S3 or mounted storage volume.",
+      "Use rclone (rclone copy dropbox: nextcloud-webdav:) to transfer shared team folders cleanly.",
+      "Configure Group Folders so department permissions mirror your old Dropbox Team Folders.",
+      "Roll out the native Nextcloud Desktop (Windows/macOS/Linux) and iOS/Android sync clients.",
+      "Enable automated server-side snapshots or Restic offsite backups before cancelling Dropbox."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Per-User Storage Tax",
+        "saas": "$15–$24/user/month even for light users",
+        "oss": "Unlimited users; pay only raw disk or ~$6/TB object storage"
+      },
+      {
+        "feature": "Desktop & Mobile Sync",
+        "saas": "Proprietary Dropbox client",
+        "oss": "Native virtual-files desktop clients + iOS/Android auto-upload"
+      },
+      {
+        "feature": "External Client Sharing",
+        "saas": "Link permissions gated by tier",
+        "oss": "Password-protected, expiring upload/download portals included"
+      },
+      {
+        "feature": "Data Control",
+        "saas": "Scanned & stored on third-party US cloud",
+        "oss": "Full encryption-at-rest & jurisdiction control"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I migrate terabytes of files out of Dropbox without downloading to my laptop?",
+        "answer": "Run rclone directly on your VPS to stream files server-to-server from Dropbox straight into Nextcloud's WebDAV endpoint or S3 bucket at datacenter bandwidth."
+      },
+      {
+        "question": "Does Nextcloud support virtual files (on-demand sync) like Dropbox Smart Sync?",
+        "answer": "Yes. The Nextcloud desktop client supports Virtual File Systems on Windows and macOS so team members can browse terabytes of files without filling local SSDs."
+      },
+      {
+        "question": "Why should I pair Nextcloud with Redis?",
+        "answer": "Redis handles transactional file locking and memory caching, dramatically accelerating WebDAV sync speed and preventing file-lock conflicts across large teams."
+      }
+    ],
+    "envVars": [
+      "POSTGRES_HOST=postgres",
+      "POSTGRES_DB=nextcloud",
+      "POSTGRES_USER=postgres",
+      "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}",
+      "REDIS_HOST=redis",
+      "NEXTCLOUD_TRUSTED_DOMAINS=files.${BASE_DOMAIN}"
+    ],
+    "volumes": [
+      "nextcloud_html:/var/www/html"
+    ],
+    "stars": 37879,
+    "latestVersion": "v35.0.4",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "docusign",
+    "saasName": "DocuSign",
+    "saasTierNote": "Standard Plan ($25/seat/mo, 100 envelopes/yr cap)",
+    "category": "Security, Identity & Legal",
+    "pricePerSeatMonthly": 25,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 10,
+    "ossName": "DocuSeal",
+    "ossAltNote": "Fast, mobile-friendly PDF e-signature platform with cryptographic audit trails and unlimited envelopes.",
+    "ossRepo": "docusealco/docuseal",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "docuseal/docuseal:latest",
+    "dockerPort": 3000,
+    "subdomain": "sign",
+    "ramMb": 384,
+    "cpuCores": 0.3,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 2,
+    "migrationSummary": "Zero per-envelope caps, 10-minute setup, legally valid ESIGN/eIDAS cryptographic PDF signing.",
+    "migrationNotes": "DocuSign's envelope limits and $25–$40/user seats are some of the highest-margin SaaS markups in existence. DocuSeal runs in a single lightweight container with drag-and-drop PDF templates, embedded signing, and audit logs.",
+    "migrationSteps": [
+      "Download your active PDF contract templates and completed historical agreements from DocuSign.",
+      "Deploy DocuSeal connected to PostgreSQL and configure your SMTP server for signing request emails.",
+      "Upload NDA, MSA, and SOW PDFs into DocuSeal and place signature/date/initial fields.",
+      "Configure signing completion webhooks to archive signed PDFs directly into Nextcloud or S3.",
+      "Test a full multi-signer agreement with audit log verification before closing DocuSign."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Envelope & Seat Quotas",
+        "saas": "$25/seat/mo capped at 100 envelopes/year",
+        "oss": "Unlimited seats, unlimited templates, unlimited envelopes"
+      },
+      {
+        "feature": "Embedded API Signing",
+        "saas": "Requires expensive separate API Developer Plan",
+        "oss": "Full REST API & embeddable JS signing form included"
+      },
+      {
+        "feature": "Audit Trail & Compliance",
+        "saas": "ESIGN / eIDAS certificate of completion",
+        "oss": "Cryptographically signed PDFs + timestamped IP audit logs"
+      },
+      {
+        "feature": "Resource Footprint",
+        "saas": "Cloud SaaS",
+        "oss": "Lightweight ~384 MB RAM container"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Are documents signed with self-hosted DocuSeal legally binding?",
+        "answer": "Yes. DocuSeal generates cryptographically signed PDFs with tamper-evident hashes, signer email/IP verification, and timestamped audit trails aligned with US ESIGN, UETA, and EU eIDAS standard electronic signatures."
+      },
+      {
+        "question": "Can I embed DocuSeal signing flows directly inside my own web app?",
+        "answer": "Yes. DocuSeal includes a clean web component and REST API at no extra cost—something DocuSign gates behind expensive API plans."
+      },
+      {
+        "question": "How quickly can a team switch from DocuSign to DocuSeal?",
+        "answer": "It is one of the fastest SaaS exits (difficulty 2/10). Upload your PDF templates, configure SMTP, and your team can send unlimited contracts in under an hour."
+      }
+    ],
+    "envVars": [
+      "DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/docuseal",
+      "HOST=sign.${BASE_DOMAIN}",
+      "SECRET_KEY_BASE=CHANGE_ME_64_CHAR_HEX_SECRET"
+    ],
+    "volumes": [
+      "docuseal_data:/data"
+    ],
+    "stars": 19354,
+    "latestVersion": "3.4.3",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "retool",
+    "saasName": "Retool",
+    "saasTierNote": "Team Plan ($15/user avg across builders & end-users)",
+    "category": "Automation & Internal Tools",
+    "pricePerSeatMonthly": 15,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 11,
+    "ossName": "Appsmith",
+    "ossAltNote": "Apache-2.0 internal admin panel builder connecting directly to Postgres, MySQL, REST, GraphQL, and S3.",
+    "ossRepo": "appsmithorg/appsmith",
+    "ossLicense": "Apache-2.0",
+    "dockerImage": "appsmith/appsmith-ce:latest",
+    "dockerPort": 80,
+    "subdomain": "apps",
+    "ramMb": 1536,
+    "cpuCores": 0.8,
+    "needsPostgres": false,
+    "needsRedis": false,
+    "migrationDifficulty": 6,
+    "migrationSummary": "Zero per-end-user fees for ops dashboards, with Git version control and private VPC database access.",
+    "migrationNotes": "Retool charges for every ops/support team member viewing an internal admin panel. Appsmith Community Edition runs inside your private network with Apache-2.0 licensing, direct SQL/REST connectors, and Git sync.",
+    "migrationSteps": [
+      "List your critical internal admin apps (refund portals, customer lookup, inventory tools) and their SQL/API queries.",
+      "Deploy Appsmith CE with persistent /appsmith-stacks volume and strong encryption secrets.",
+      "Connect internal PostgreSQL, MySQL, Stripe, and REST datasources inside your private network.",
+      "Rebuild your highest-traffic admin screens using Appsmith widgets and JS objects.",
+      "Connect Git sync for pull-request reviews on internal tool changes before retiring Retool."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "End-User Seat Tax",
+        "saas": "Charges per builder AND per internal viewer",
+        "oss": "Unlimited builders and unlimited internal end-users"
+      },
+      {
+        "feature": "Database Security",
+        "saas": "Requires exposing DBs or paying for Retool Self-Hosted",
+        "oss": "Runs directly inside your private VPC / VPS network"
+      },
+      {
+        "feature": "License & Source Control",
+        "saas": "Proprietary; Git sync gated to Enterprise tiers",
+        "oss": "Apache-2.0 with Git branching built in"
+      },
+      {
+        "feature": "Custom JavaScript Logic",
+        "saas": "Inline JS transformers",
+        "oss": "Full JS Objects, npm libraries, and custom widgets"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Why does Appsmith not require our shared Postgres or Redis container?",
+        "answer": "Appsmith CE ships as an all-in-one container bundling its internal MongoDB/Redis metadata store cleanly in /appsmith-stacks, while still connecting externally to any Postgres, MySQL, or REST API you manage."
+      },
+      {
+        "question": "How much RAM should I budget for Appsmith?",
+        "answer": "Appsmith is heavier than pure Go apps—budget at least 1.5 GB RAM so its JVM backend and widget builder stay responsive under concurrent ops staff usage."
+      },
+      {
+        "question": "Can I import Retool JSON apps directly into Appsmith?",
+        "answer": "No automatic 1:1 converter exists, but your SQL queries and REST payloads transfer directly. Most teams rebuild core internal admin dashboards in 1–3 days."
+      }
+    ],
+    "envVars": [
+      "APPSMITH_ENCRYPTION_PASSWORD=CHANGE_ME_32_CHAR_PASSWORD",
+      "APPSMITH_ENCRYPTION_SALT=CHANGE_ME_32_CHAR_SALT",
+      "APPSMITH_CUSTOM_DOMAIN=apps.${BASE_DOMAIN}"
+    ],
+    "volumes": [
+      "appsmith_stacks:/appsmith-stacks"
+    ],
+    "stars": 41382,
+    "latestVersion": "v2.8.1",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "sentry",
+    "saasName": "Sentry",
+    "saasTierNote": "Business Plan (100k+ errors & replays/mo)",
+    "category": "Analytics & Observability",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 89,
+    "billingModel": "flat-tier",
+    "annualHikePct": 10,
+    "ossName": "GlitchTip",
+    "ossAltNote": "100% Sentry SDK-compatible open-source error tracking at 1/10th the RAM footprint of self-hosted Sentry.",
+    "ossRepo": "burke-software/GlitchTip",
+    "ossLicense": "MIT",
+    "dockerImage": "glitchtip/glitchtip:latest",
+    "dockerPort": 8000,
+    "subdomain": "errors",
+    "ramMb": 512,
+    "cpuCores": 0.4,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 2,
+    "migrationSummary": "Zero code rewrites—just swap your Sentry DSN URL to GlitchTip and keep using official Sentry SDKs.",
+    "migrationNotes": "Self-hosting official Sentry requires 16+ GB RAM and Kafka/ClickHouse clusters. GlitchTip implements the exact Sentry event ingestion API in lightweight Django + Postgres + Redis (~512 MB RAM)—just swap your DSN string.",
+    "migrationSteps": [
+      "Deploy GlitchTip alongside shared PostgreSQL and Redis (plus a Celery worker for alerts).",
+      "Create your Organization and Projects inside GlitchTip to generate new project DSN URLs.",
+      "Swap SENTRY_DSN in your backend/frontend environment variables—keep your existing @sentry/* SDKs.",
+      "Upload source maps in CI/CD via standard sentry-cli pointed at https://errors.yourdomain.com.",
+      "Configure webhook alerts to Mattermost/Slack or email for new unhandled exceptions."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "SDK Migration Effort",
+        "saas": "Official @sentry/* SDKs",
+        "oss": "Uses the EXACT same @sentry/* SDKs—swap DSN only"
+      },
+      {
+        "feature": "Self-Hosting RAM Footprint",
+        "saas": "Self-hosted Sentry demands 16 GB+ RAM & Kafka",
+        "oss": "GlitchTip runs cleanly on ~512 MB RAM + Postgres/Redis"
+      },
+      {
+        "feature": "Error Event Spike Bills",
+        "saas": "Bug loops rapidly burn monthly quota & on-demand budget",
+        "oss": "Flat VPS cost with configurable event retention pruning"
+      },
+      {
+        "feature": "Uptime & Performance",
+        "saas": "Billed across separate quota buckets",
+        "oss": "Includes basic uptime checks & performance transactions"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do I need to replace Sentry SDKs in my JavaScript, Python, or Go codebases?",
+        "answer": "No! GlitchTip is wire-compatible with official Sentry SDKs. Simply replace the SENTRY_DSN environment variable with your GlitchTip project DSN and redeploy."
+      },
+      {
+        "question": "Why choose GlitchTip over self-hosted official Sentry?",
+        "answer": "Official self-hosted Sentry requires 16–32 GB of RAM across 20+ containers (Kafka, ClickHouse, Relay, Snuba). GlitchTip delivers 90% of day-to-day error tracking on a $5–$10 VPS."
+      },
+      {
+        "question": "Does GlitchTip support JavaScript source maps?",
+        "answer": "Yes. You can upload source maps via release artifacts or sentry-cli so minified production stack traces resolve cleanly to original TypeScript/JS lines."
+      }
+    ],
+    "envVars": [
+      "DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/glitchtip",
+      "REDIS_URL=redis://redis:6379/0",
+      "SECRET_KEY=CHANGE_ME_50_CHAR_DJANGO_SECRET",
+      "GLITCHTIP_DOMAIN=https://errors.${BASE_DOMAIN}"
+    ],
+    "volumes": [],
+    "stars": 216,
+    "latestVersion": "v4.2.5",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "linear",
+    "saasName": "Linear / Jira",
+    "saasTierNote": "Standard Plan ($10/seat/mo)",
+    "category": "Automation & Internal Tools",
+    "pricePerSeatMonthly": 10,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 9,
+    "ossName": "Plane",
+    "ossAltNote": "Modern sprint, cycles, modules, and issue tracker with built-in GitHub and Jira importers.",
+    "ossRepo": "makeplane/plane",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "artifacts.plane.so/makeplane/plane-frontend:stable",
+    "dockerPort": 3000,
+    "subdomain": "plane",
+    "ramMb": 1280,
+    "cpuCores": 0.75,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Fast Linear-style Cycles, Modules, and Pages with zero per-seat tax for engineering & product.",
+    "migrationNotes": "Plane brings Linear-like keyboard speed and Jira-like sprint planning into a self-hosted suite. Note that full Plane production deploys split frontend, API, worker, and MinIO containers—use Plane's official setup script or extend our Compose blueprint with the Plane API service.",
+    "migrationSteps": [
+      "Export active issues, states, and sprint cycles from Jira or Linear via API/CSV.",
+      "Provision Plane with PostgreSQL, Redis, and S3/MinIO object storage for issue attachments.",
+      "Connect GitHub or GitLab integration so pull requests automatically transition issue statuses.",
+      "Import active backlog projects into Plane Cycles and Modules (archive stale multi-year tickets).",
+      "Onboard engineering and product managers—no need to restrict viewer seats to save license fees."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Stakeholder Viewer Seats",
+        "saas": "$10–$16/seat for every PM, designer, and exec",
+        "oss": "Unlimited seats across engineering, design, and leadership"
+      },
+      {
+        "feature": "Cycles & Roadmaps",
+        "saas": "Advanced roadmaps gated to Business/Premium tiers",
+        "oss": "Cycles, Modules, Views, and Docs included in Community Edition"
+      },
+      {
+        "feature": "UI Speed",
+        "saas": "Jira is notoriously slow; Linear is fast but cloud-only",
+        "oss": "Modern React/Next.js UI hosted inside your own infrastructure"
+      },
+      {
+        "feature": "GitHub / GitLab Sync",
+        "saas": "Native cloud connectors",
+        "oss": "Two-way GitHub issue & PR sync self-hosted"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can Plane import issues directly from Jira or GitHub?",
+        "answer": "Yes. Plane ships built-in importers for Jira and GitHub Issues, mapping states, labels, and assignees cleanly into Plane projects."
+      },
+      {
+        "question": "Does Plane run as a single container or multiple services?",
+        "answer": "Plane uses a modular architecture (frontend, Django API, background worker, Postgres, Redis, and MinIO). For production, pair the generated stack with Plane's official backend API container or deploy via Plane's prime installer."
+      },
+      {
+        "question": "How much RAM does a full Plane deployment need?",
+        "answer": "Plan for ~1.3 GB to 2 GB RAM for Plane's frontend + API + worker services combined alongside shared Postgres and Redis."
+      }
+    ],
+    "envVars": [
+      "NEXT_PUBLIC_API_BASE_URL=https://plane.${BASE_DOMAIN}",
+      "DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/plane",
+      "REDIS_URL=redis://redis:6379/1",
+      "SECRET_KEY=CHANGE_ME_50_CHAR_PLANE_SECRET"
+    ],
+    "volumes": [],
+    "stars": 64331,
+    "latestVersion": "v1.5.2",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "bitly",
+    "saasName": "Bitly",
+    "saasTierNote": "Growth / Premium Plan ($35/mo)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 35,
+    "billingModel": "flat-tier",
+    "annualHikePct": 10,
+    "ossName": "Shlink",
+    "ossAltNote": "Fast MIT-licensed self-hosted URL shortener with branded domains, QR codes, and click geolocation.",
+    "ossRepo": "shlinkio/shlink",
+    "ossLicense": "MIT",
+    "dockerImage": "shlinkio/shlink:stable",
+    "dockerPort": 8080,
+    "subdomain": "go",
+    "ramMb": 192,
+    "cpuCores": 0.2,
+    "needsPostgres": true,
+    "needsRedis": false,
+    "migrationDifficulty": 1,
+    "migrationSummary": "Easiest SaaS exit on the list—custom branded short domains, dynamic QR codes, and zero link caps.",
+    "migrationNotes": "Bitly gates custom domains, QR customization, and monthly link volume behind steep tiers. Shlink runs in under 200 MB RAM, supports unlimited custom domains, tracks device/country clicks, and exposes a clean REST API.",
+    "migrationSteps": [
+      "Export existing Bitly short slugs and destination URLs via CSV or Bitly API.",
+      "Point your branded short domain (e.g., go.yourdomain.com) DNS A record to your VPS IP.",
+      "Deploy Shlink connected to PostgreSQL with DEFAULT_DOMAIN and optional GeoLite2 license key.",
+      "Run Shlink's built-in CLI importer (shlink short-url:import bitly) to preserve legacy links.",
+      "Manage links via the free Shlink Web Client or direct REST API calls."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Monthly Short Link Caps",
+        "saas": "Capped at 100–3,000 links/mo on Growth/Core plans",
+        "oss": "Unlimited short URLs, dynamic QR codes, and custom slugs"
+      },
+      {
+        "feature": "Branded Custom Domains",
+        "saas": "Restricted to 1 domain on lower tiers",
+        "oss": "Unlimited multi-domain routing on a single container"
+      },
+      {
+        "feature": "Redirect Speed & Ownership",
+        "saas": "Redirects break if you downgrade or cancel Bitly",
+        "oss": "Permanent ownership of your domain and redirect database"
+      },
+      {
+        "feature": "API & Automation",
+        "saas": "Rate-limited API quotas",
+        "oss": "Unlimited REST API + webhooks on click events"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shlink have a built-in importer for Bitly links?",
+        "answer": "Yes! Shlink officially ships a CLI command specifically built to import existing short URLs, tags, and metadata directly from Bitly."
+      },
+      {
+        "question": "Can Shlink generate QR codes automatically for every short URL?",
+        "answer": "Yes. Appending /qr-code to any Shlink short URL generates a crisp SVG or PNG QR code dynamically, with customizable size and error correction."
+      },
+      {
+        "question": "How much server power does Shlink require?",
+        "answer": "Shlink is extraordinarily efficient (~192 MB RAM) and handles hundreds of redirects per second on even the smallest $5/month VPS."
+      }
+    ],
+    "envVars": [
+      "DEFAULT_DOMAIN=go.${BASE_DOMAIN}",
+      "IS_HTTPS_ENABLED=true",
+      "DB_DRIVER=postgres",
+      "DB_HOST=postgres",
+      "DB_NAME=shlink",
+      "DB_USER=postgres",
+      "DB_PASSWORD=${POSTGRES_PASSWORD}"
+    ],
+    "volumes": [],
+    "stars": 5483,
+    "latestVersion": "v5.2.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "loom",
+    "saasName": "Loom",
+    "saasTierNote": "Business Plan ($15/creator/mo)",
+    "category": "Collaboration & Docs",
+    "pricePerSeatMonthly": 15,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 9,
+    "ossName": "PeerTube",
+    "ossAltNote": "Self-hosted async video hub (pair with Cap — CapSoftware/Cap — or OBS for 1-click desktop screen recording).",
+    "ossRepo": "Chocobozzz/PeerTube",
+    "ossLicense": "AGPL-3.0",
+    "dockerImage": "chocobozzz/peertube:production-bookworm",
+    "dockerPort": 9000,
+    "subdomain": "video",
+    "ramMb": 1024,
+    "cpuCores": 1,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 5,
+    "migrationSummary": "Unlimited async team recordings, HLS streaming, and private share links without $15/creator fees.",
+    "migrationNotes": "Pair PeerTube (for private/unlisted team video hosting, chapters, and adaptive HLS streaming) with open-source desktop recorder Cap (CapSoftware/Cap) or OBS for fast screen-and-camera walkthroughs.",
+    "migrationSteps": [
+      "Download key evergreen onboarding and SOP videos from Loom before downgrading.",
+      "Deploy PeerTube with PostgreSQL, Redis, and S3-compatible object storage for transcoded video files.",
+      "Configure instance privacy to unlisted/private-only so internal demos are never publicly indexed.",
+      "Equip team members with Cap or OBS for instant desktop screen+webcam capture.",
+      "Upload recordings to PeerTube channels and embed clean video players inside Outline docs."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Per-Creator Pricing",
+        "saas": "$15–$20/creator/month (5-min limit on Free)",
+        "oss": "Unlimited creators, unlimited video length, zero seat tax"
+      },
+      {
+        "feature": "Video Privacy & Retention",
+        "saas": "Stored on Atlassian/Loom cloud; public links leak easily",
+        "oss": "Password-protected, internal-only, or SSO-gated channels"
+      },
+      {
+        "feature": "Adaptive Streaming & Storage",
+        "saas": "Opaque compression & locked MP4 downloads",
+        "oss": "Full HLS transcoding + cheap S3/R2 storage offload"
+      },
+      {
+        "feature": "Desktop Capture Workflow",
+        "saas": "Built-in browser/desktop extension",
+        "oss": "Pair with Cap (open-source) or native OS/OBS capture"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What should my team use to record screens before uploading to PeerTube?",
+        "answer": "Pair PeerTube with Cap (CapSoftware/Cap, an open-source Loom-style desktop recorder) or lightweight OBS presets for instant screen + webcam recordings."
+      },
+      {
+        "question": "Will video transcoding overload a small VPS?",
+        "answer": "PeerTube lets you throttle FFmpeg transcoding concurrency (1 job at a time) and limit max resolution to 1080p, keeping CPU usage predictable even on an 8GB/4-vCPU VPS."
+      },
+      {
+        "question": "Can I keep PeerTube videos strictly private to my company?",
+        "answer": "Yes. Disable public registration, set default video visibility to Internal or Unlisted, and enable OIDC SSO via Authentik."
+      }
+    ],
+    "envVars": [
+      "PEERTUBE_WEBSERVER_HOSTNAME=video.${BASE_DOMAIN}",
+      "PEERTUBE_WEBSERVER_HTTPS=true",
+      "PEERTUBE_WEBSERVER_PORT=443",
+      "PEERTUBE_DB_HOSTNAME=postgres",
+      "PEERTUBE_DB_USERNAME=postgres",
+      "PEERTUBE_DB_PASSWORD=${POSTGRES_PASSWORD}",
+      "PEERTUBE_REDIS_HOSTNAME=redis",
+      "PEERTUBE_SECRET=CHANGE_ME_64_CHAR_HEX_SECRET"
+    ],
+    "volumes": [
+      "peertube_data:/data",
+      "peertube_config:/config"
+    ],
+    "stars": 15481,
+    "latestVersion": "v9.0.1",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "hubspot",
+    "saasName": "HubSpot",
+    "saasTierNote": "Sales Hub Starter / Pro Blend ($50/seat/mo)",
+    "category": "CRM, Support & Growth",
+    "pricePerSeatMonthly": 50,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 12,
+    "ossName": "Twenty CRM",
+    "ossAltNote": "Modern GPL-3.0 Salesforce/HubSpot alternative with custom objects, Kanban pipelines, and GraphQL/REST APIs.",
+    "ossRepo": "twentyhq/twenty",
+    "ossLicense": "GPL-3.0",
+    "dockerImage": "twentycrm/twenty:latest",
+    "dockerPort": 3000,
+    "subdomain": "crm",
+    "ramMb": 1024,
+    "cpuCores": 0.6,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 7,
+    "migrationSummary": "Escapes HubSpot's $50–$100/seat cliff with a clean Notion-inspired CRM and unlimited custom objects.",
+    "migrationNotes": "HubSpot starts cheap and aggressively upsells once you need custom objects, automation, or extra seats. Twenty CRM delivers modern pipelines, email/calendar sync, and full PostgreSQL ownership. Combine with Listmonk for email campaigns and n8n for lead scoring.",
+    "migrationSteps": [
+      "Export Contacts, Companies, Deals, and Pipeline stages from HubSpot as clean UTF-8 CSVs.",
+      "Deploy Twenty CRM connected to PostgreSQL and Redis with a secure APP_SECRET.",
+      "Configure custom objects and deal stage properties in Twenty before importing records.",
+      "Import Companies first, then Contacts and Deals linked via domain/email identifiers.",
+      "Connect Google/Microsoft inbox sync and wire Formbricks/Cal.com webhooks into Twenty via n8n."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Per-Seat Escalation",
+        "saas": "$50–$100/seat + mandatory onboarding fees on Pro",
+        "oss": "Zero per-seat license costs for sales, ops, and founders"
+      },
+      {
+        "feature": "Custom Objects & Fields",
+        "saas": "Custom objects locked behind Enterprise tier",
+        "oss": "Unlimited custom objects, relations, and views included"
+      },
+      {
+        "feature": "API & Automation",
+        "saas": "Strict rate limits & workflow tier gating",
+        "oss": "Full GraphQL + REST APIs & direct n8n integration"
+      },
+      {
+        "feature": "Customer Data Ownership",
+        "saas": "Proprietary CRM silo with high switching friction",
+        "oss": "100% owned inside your PostgreSQL database"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Twenty CRM replace HubSpot Marketing Hub as well as Sales Hub?",
+        "answer": "Twenty focuses cleanly on Sales CRM (Companies, People, Deals, Tasks, Email sync). Pair Twenty with Listmonk (newsletters), Formbricks (lead capture), and n8n (sequences) to replicate the full HubSpot suite for a fraction of the cost."
+      },
+      {
+        "question": "Can Twenty CRM sync emails from Gmail and Outlook automatically?",
+        "answer": "Yes. Twenty supports connecting Google Workspace and Microsoft 365 accounts to log customer emails and calendar meetings directly on contact timelines."
+      },
+      {
+        "question": "Why is HubSpot migration rated 7/10 difficulty?",
+        "answer": "Exporting CSV contacts is quick, but untangling years of HubSpot workflows, attribution rules, and email sequences takes careful mapping—usually 1–2 weeks for an active sales team."
+      }
+    ],
+    "envVars": [
+      "SERVER_URL=https://crm.${BASE_DOMAIN}",
+      "PG_DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/twenty",
+      "REDIS_URL=redis://redis:6379",
+      "APP_SECRET=CHANGE_ME_32_CHAR_BASE64_SECRET"
+    ],
+    "volumes": [
+      "twenty_storage:/app/packages/twenty-server/.local-storage"
+    ],
+    "stars": 62336,
+    "latestVersion": "twenty/v2.73.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "auth0",
+    "saasName": "Auth0",
+    "saasTierNote": "Essential / Professional MAU Tier",
+    "category": "Security, Identity & Legal",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 150,
+    "billingModel": "flat-tier",
+    "annualHikePct": 11,
+    "ossName": "Authentik",
+    "ossAltNote": "Modern OIDC, SAML 2.0, LDAP, Passkeys/WebAuthn, and reverse-proxy SSO identity provider.",
+    "ossRepo": "goauthentik/authentik",
+    "ossLicense": "MIT",
+    "dockerImage": "ghcr.io/goauthentik/server:2024.10",
+    "dockerPort": 9000,
+    "subdomain": "auth",
+    "ramMb": 1024,
+    "cpuCores": 0.6,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 7,
+    "migrationSummary": "Kills the SSO Tax & MAU billing cliffs while giving every self-hosted tool unified 1-click OIDC login.",
+    "migrationNotes": "Auth0 bills surge steeply once you pass free MAU tiers or enable Enterprise SAML/MFA features. Authentik unifies both customer OIDC authentication AND internal SSO across Outline, Mattermost, Grafana, Nextcloud, and n8n.",
+    "migrationSteps": [
+      "Deploy Authentik server (and Authentik worker) backed by PostgreSQL and Redis.",
+      "Configure visual login/enrollment flows with MFA (TOTP + WebAuthn Passkeys) and email verification.",
+      "Register OIDC/OAuth2 applications for each internal self-hosted tool (Outline, Grafana, Nextcloud).",
+      "For customer-facing apps, export Auth0 users (with bcrypt password hashes) and import via Authentik blueprints/API.",
+      "Switch client OIDC discovery URLs to https://auth.yourdomain.com/application/o/<slug>/ and monitor logins."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "MAU & Enterprise SSO Tax",
+        "saas": "Steep MAU tiers; SAML & MFA add-ons cost hundreds/mo",
+        "oss": "Unlimited MAUs, SAML 2.0, OIDC, LDAP, and Passkeys free"
+      },
+      {
+        "feature": "Internal App Protection",
+        "saas": "Separate per-user workforce licensing",
+        "oss": "Built-in ForwardAuth proxy protects any Docker app"
+      },
+      {
+        "feature": "Custom Auth Flows",
+        "saas": "Auth0 Actions with execution caps",
+        "oss": "Visual stage-based policy flows & Python expressions"
+      },
+      {
+        "feature": "Security & Sovereignty",
+        "saas": "Vendor-hosted identity database",
+        "oss": "Full audit logs and password hashes stay in your VPC"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can Authentik provide single sign-on (SSO) for all the other self-hosted apps in my stack?",
+        "answer": "Yes! That is Authentik's superpower—one login with Passkeys/MFA unlocks Outline, Nextcloud, Grafana, Mattermost, and any legacy app via Caddy ForwardAuth."
+      },
+      {
+        "question": "Can I migrate existing Auth0 user passwords without forcing resets?",
+        "answer": "Yes. Request a password-hash export from Auth0 support (standard bcrypt hashes) and import users into Authentik via its REST API or blueprint YAML so users sign in seamlessly."
+      },
+      {
+        "question": "Does Authentik need a separate worker container?",
+        "answer": "Yes—in production, run a second container using the exact same Authentik image with `command: worker` to execute background blueprints, emails, and directory syncs."
+      }
+    ],
+    "envVars": [
+      "AUTHENTIK_SECRET_KEY=CHANGE_ME_60_CHAR_RANDOM_SECRET",
+      "AUTHENTIK_POSTGRESQL__HOST=postgres",
+      "AUTHENTIK_POSTGRESQL__USER=postgres",
+      "AUTHENTIK_POSTGRESQL__NAME=authentik",
+      "AUTHENTIK_POSTGRESQL__PASSWORD=${POSTGRES_PASSWORD}",
+      "AUTHENTIK_REDIS__HOST=redis"
+    ],
+    "volumes": [
+      "authentik_media:/media",
+      "authentik_templates:/templates"
+    ],
+    "stars": 26692,
+    "latestVersion": "version/2026.11.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "datadog",
+    "saasName": "Datadog",
+    "saasTierNote": "Infra + Synthetics + APM Starter Bundle",
+    "category": "Analytics & Observability",
+    "pricePerSeatMonthly": 0,
+    "baseMonthly": 180,
+    "billingModel": "flat-tier",
+    "annualHikePct": 14,
+    "ossName": "Uptime Kuma + Grafana",
+    "ossAltNote": "Uptime Kuma handles instant HTTP/TCP/SSL uptime monitoring & public status pages; add Grafana + Prometheus for deep metrics.",
+    "ossRepo": "louislam/uptime-kuma",
+    "ossLicense": "MIT",
+    "dockerImage": "louislam/uptime-kuma:1",
+    "dockerPort": 3001,
+    "subdomain": "status",
+    "ramMb": 256,
+    "cpuCores": 0.25,
+    "needsPostgres": false,
+    "needsRedis": false,
+    "migrationDifficulty": 4,
+    "migrationSummary": "Eliminates Datadog's infamous custom-metric overage bills with lightweight uptime + Grafana dashboards.",
+    "migrationNotes": "Datadog invoices notoriously explode from high-cardinality custom metrics and synthetic checks. Start with Uptime Kuma (~256 MB RAM, zero external DB required) for 20-second endpoint/SSL monitoring and public status pages, then add Grafana + Prometheus/VictoriaMetrics when you need container metrics.",
+    "migrationSteps": [
+      "Audit Datadog billing breakdown (Host monitoring, Synthetic tests, Logs, Custom Metrics).",
+      "Deploy Uptime Kuma immediately to replace expensive Datadog Synthetic HTTP/API/SSL checks.",
+      "Configure alert channels (Mattermost, Telegram, Pushover, email) and public status pages in Uptime Kuma.",
+      "Deploy Grafana + Prometheus Node Exporter / cAdvisor for host CPU, RAM, disk, and Docker container metrics.",
+      "Decommission Datadog Agents host-by-host once alert parity is verified for 7 days."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Surprise Overage Bills",
+        "saas": "High-cardinality metrics & log ingestion trigger massive bills",
+        "oss": "100% predictable flat VPS cost forever"
+      },
+      {
+        "feature": "Synthetic Uptime & Status Pages",
+        "saas": "Billed per 10,000 test runs + separate Statuspage SaaS",
+        "oss": "Unlimited 20s checks + branded public status pages built in"
+      },
+      {
+        "feature": "Infrastructure Footprint",
+        "saas": "Proprietary agent + heavy cloud spend",
+        "oss": "Uptime Kuma runs in ~256 MB RAM with SQLite embedded"
+      },
+      {
+        "feature": "Notification Integrations",
+        "saas": "Slack, PagerDuty, email",
+        "oss": "90+ built-in notification providers out of the box"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can Uptime Kuma alone replace all of Datadog?",
+        "answer": "Uptime Kuma replaces Datadog Synthetics, SSL expiry alerts, ping/TCP monitors, and Statuspage.io in 5 minutes. For deep host metrics and logs, pair it with Grafana + Prometheus/Loki."
+      },
+      {
+        "question": "Should Uptime Kuma be hosted on the same VPS as my production app?",
+        "answer": "For staging or non-critical stacks, co-hosting is fine. For mission-critical SLA monitoring, run Uptime Kuma on a separate $4–$5/month mini VPS so it can alert you even if your main server goes down."
+      },
+      {
+        "question": "Does Uptime Kuma need PostgreSQL or Redis?",
+        "answer": "No! Uptime Kuma embeds an ultra-reliable SQLite database inside /app/data, making backups as easy as copying a single volume."
+      }
+    ],
+    "envVars": [
+      "UPTIME_KUMA_PORT=3001"
+    ],
+    "volumes": [
+      "uptime_kuma_data:/app/data"
+    ],
+    "stars": 95645,
+    "latestVersion": "2.5.13",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "figma",
+    "saasName": "Figma / Miro",
+    "saasTierNote": "Professional / Business Seat ($15/seat/mo)",
+    "category": "Collaboration & Docs",
+    "pricePerSeatMonthly": 15,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 11,
+    "ossName": "Penpot",
+    "ossAltNote": "Open-source vector design & prototyping tool using native web standards (SVG, CSS Grid & Flexbox).",
+    "ossRepo": "penpot/penpot",
+    "ossLicense": "MPL-2.0",
+    "dockerImage": "penpotapp/frontend:latest",
+    "dockerPort": 8080,
+    "subdomain": "design",
+    "ramMb": 1280,
+    "cpuCores": 0.75,
+    "needsPostgres": true,
+    "needsRedis": true,
+    "migrationDifficulty": 6,
+    "migrationSummary": "Zero Dev Mode seat taxes—native CSS Grid/Flexbox code inspect and open SVG design files.",
+    "migrationNotes": "Figma's Dev Mode paywall forces engineering teams to pay $15–$25/seat just to inspect CSS values. Penpot speaks native SVG, CSS Grid, and Flexbox natively—giving developers free inspect access on your own infrastructure.",
+    "migrationSteps": [
+      "Export key Figma design systems using the Penpot Exporter Figma plugin (.penpot format).",
+      "Deploy Penpot (frontend, backend, and exporter containers) backed by PostgreSQL and Redis.",
+      "Import .penpot libraries into your team workspace and verify fonts and component tokens.",
+      "Grant your entire engineering team free access to CSS Grid/Flexbox Inspect mode.",
+      "Store exported .penpot files alongside your product Git repository for permanent archival."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Developer Inspect / Dev Mode",
+        "saas": "Paywalled behind $15–$25/seat Dev Mode add-on",
+        "oss": "Native CSS Grid, Flexbox, and SVG code inspect free for all"
+      },
+      {
+        "feature": "File Format & Lock-in",
+        "saas": "Proprietary binary .fig format",
+        "oss": "Open standard SVG + JSON (.penpot) files"
+      },
+      {
+        "feature": "Cross-Team Collaborators",
+        "saas": "Unexpected seat-upgrade invoices when editors join",
+        "oss": "Unlimited designers, PMs, and developers on one VPS"
+      },
+      {
+        "feature": "Design Tokens & Prototyping",
+        "saas": "Variables gated by higher tiers",
+        "oss": "Interactive prototyping, components, and tokens built in"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I import existing Figma files into Penpot?",
+        "answer": "Yes. Use the official Penpot Exporter plugin inside Figma to convert frames, vectors, typography, and auto-layout rules into .penpot files you can upload straight into self-hosted Penpot."
+      },
+      {
+        "question": "Does Penpot require backend and exporter sidecars alongside the frontend image?",
+        "answer": "Yes—Penpot's full production stack pairs penpotapp/frontend with penpotapp/backend and penpotapp/exporter connected to shared PostgreSQL and Redis."
+      },
+      {
+        "question": "Does Penpot replace Miro whiteboarding as well?",
+        "answer": "Penpot handles infinite-canvas flows, wireframes, and collaborative comments nicely; for lightweight pure sticky-note whiteboarding, teams also love Excalidraw alongside Penpot."
+      }
+    ],
+    "envVars": [
+      "PENPOT_PUBLIC_URI=https://design.${BASE_DOMAIN}",
+      "PENPOT_FLAGS=enable-registration enable-login-with-password",
+      "PENPOT_DATABASE_URI=postgresql://postgres/penpot",
+      "PENPOT_DATABASE_USERNAME=postgres",
+      "PENPOT_DATABASE_PASSWORD=${POSTGRES_PASSWORD}",
+      "PENPOT_REDIS_URI=redis://redis/0"
+    ],
+    "volumes": [
+      "penpot_assets:/opt/data/assets"
+    ],
+    "stars": 63557,
+    "latestVersion": "2.20.0",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  },
+  {
+    "slug": "1password",
+    "saasName": "1Password",
+    "saasTierNote": "Business Plan ($7.99/seat/mo)",
+    "category": "Security, Identity & Legal",
+    "pricePerSeatMonthly": 7.99,
+    "baseMonthly": 0,
+    "billingModel": "per-seat",
+    "annualHikePct": 8,
+    "ossName": "Vaultwarden",
+    "ossAltNote": "Ultra-lean Rust Bitwarden-compatible server (~64 MB RAM) working with official Bitwarden browser, mobile & CLI apps.",
+    "ossRepo": "dani-garcia/vaultwarden",
+    "ossLicense": "GPL-3.0",
+    "dockerImage": "vaultwarden/server:latest",
+    "dockerPort": 80,
+    "subdomain": "vault",
+    "ramMb": 128,
+    "cpuCores": 0.15,
+    "needsPostgres": false,
+    "needsRedis": false,
+    "migrationDifficulty": 2,
+    "migrationSummary": "64 MB Rust server with official Bitwarden apps, TOTP 2FA, Passkeys, and unlimited shared org vaults.",
+    "migrationNotes": "Vaultwarden implements the full Bitwarden API in a tiny Rust container—giving your entire team shared collections, SSH key storage, TOTP codes, and browser/mobile autofill via official Bitwarden apps for ~$0 incremental RAM.",
+    "migrationSteps": [
+      "Deploy Vaultwarden behind Caddy HTTPS (WebCrypto requires valid TLS) with SIGNUPS_ALLOWED=true temporarily.",
+      "Create your Organization and team Collections, then invite team members and flip SIGNUPS_ALLOWED=false.",
+      "Export vaults from 1Password (.1pux format) and import directly inside the Vaultwarden web vault.",
+      "Install official Bitwarden browser extensions and iOS/Android apps pointed at https://vault.yourdomain.com.",
+      "Configure encrypted daily backups of /data to an offsite bucket before cancelling 1Password."
+    ],
+    "comparisonPoints": [
+      {
+        "feature": "Per-Employee Password Tax",
+        "saas": "$7.99/seat/month forever for every employee",
+        "oss": "Unlimited seats & shared team collections on ~64–128 MB RAM"
+      },
+      {
+        "feature": "Client App Ecosystem",
+        "saas": "1Password apps",
+        "oss": "100% compatible with official Bitwarden desktop, mobile, browser & CLI apps"
+      },
+      {
+        "feature": "Zero-Knowledge Security",
+        "saas": "Client-side encrypted on vendor cloud",
+        "oss": "End-to-end client-side AES-256 encryption on your own server"
+      },
+      {
+        "feature": "TOTP & Passkeys",
+        "saas": "Included on Business tier",
+        "oss": "Built-in TOTP authenticator, Passkeys, and Secure Send"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Vaultwarden work with official Bitwarden iOS, Android, and Chrome extensions?",
+        "answer": "Yes! Simply select 'Self-hosted' on the official Bitwarden login screen and enter https://vault.yourdomain.com. Everything—including biometrics, TOTP, and Passkeys—works natively."
+      },
+      {
+        "question": "Can I import my existing 1Password vaults cleanly?",
+        "answer": "Yes. Export your 1Password vault in .1pux format from the desktop app and import it directly through Vaultwarden's Tools -> Import Data screen."
+      },
+      {
+        "question": "How should I back up Vaultwarden safely?",
+        "answer": "Because Vaultwarden uses SQLite inside /data by default, run a nightly SQLite online backup (.backup) piped through age or Restic encryption to an offsite S3/R2 bucket."
+      }
+    ],
+    "envVars": [
+      "DOMAIN=https://vault.${BASE_DOMAIN}",
+      "SIGNUPS_ALLOWED=false",
+      "ADMIN_TOKEN=CHANGE_ME_ARGON2_ADMIN_TOKEN"
+    ],
+    "volumes": [
+      "vaultwarden_data:/data"
+    ],
+    "stars": 72766,
+    "latestVersion": "1.37.5",
+    "lastSyncedAt": "2026-12-17T06:06:38Z"
+  }
+]
