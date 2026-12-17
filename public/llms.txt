@@ -1,0 +1,8 @@
+# SaaS Exit Radar
+
+> Calculate 3-year compounding SaaS subscription bleed across 22 popular tools, right-size a single VPS, and export production-ready docker-compose.yml, .env.example, and Caddyfile exit blueprints.
+
+## Core Pages
+- [Subscription Bleed Calculator & Blueprint Generator](https://saas.world360hub.com/): Select paid SaaS tools and export a unified Docker Compose stack.
+- [Full Stack Builder](https://saas.world360hub.com/stack-builder): Dedicated multi-app self-hosting workspace.
+- [Methodology](https://saas.world360hub.com/about): Cost compounding and VPS sizing assumptions.
