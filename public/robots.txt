@@ -3,4 +3,4 @@ Allow: /
 Disallow: /*?q=
 Disallow: /*?search=
 
-Sitemap: https://saasexitradar.com/sitemap-index.xml
+Sitemap: https://saas.world360hub.com/sitemap-index.xml

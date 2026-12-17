@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://saasexitradar.com',
+  site: process.env.SITE_URL || 'https://saas.world360hub.com',
   output: 'static',
   trailingSlash: 'never',
   build: {
@@ -14,10 +14,10 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
       serialize(item) {
         const url = item.url;
-        if (url === 'https://saasexitradar.com/' || url === 'https://saasexitradar.com') {
+        if (url === 'https://saas.world360hub.com/' || url === 'https://saas.world360hub.com') {
           return {
             ...item,
-            url: 'https://saasexitradar.com',
+            url: 'https://saas.world360hub.com',
             priority: 1.0,
           };
         }
