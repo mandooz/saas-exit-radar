@@ -74,9 +74,9 @@
       "mattermost_data:/mattermost/data",
       "mattermost_config:/mattermost/config"
     ],
-    "stars": 39869,
-    "latestVersion": "v12.2.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 39888,
+    "latestVersion": "v12.2.1",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "notion",
@@ -153,9 +153,9 @@
     "volumes": [
       "outline_storage:/var/lib/outline/data"
     ],
-    "stars": 41594,
-    "latestVersion": "v1.13.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 41617,
+    "latestVersion": "v1.14.0",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "zapier",
@@ -237,9 +237,9 @@
     "volumes": [
       "n8n_data:/home/node/.n8n"
     ],
-    "stars": 214402,
-    "latestVersion": "n8n@3.6.5",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 214852,
+    "latestVersion": "n8n@3.6.8",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "airtable",
@@ -315,9 +315,9 @@
     "volumes": [
       "nocodb_data:/usr/app/data"
     ],
-    "stars": 65748,
-    "latestVersion": "2026.11.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 65772,
+    "latestVersion": "2026.12.0",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "calendly",
@@ -392,9 +392,9 @@
       "CALENDSO_ENCRYPTION_KEY=CHANGE_ME_32_CHAR_ENCRYPTION_KEY"
     ],
     "volumes": [],
-    "stars": 50912,
+    "stars": 50996,
     "latestVersion": "v6.2.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "mixpanel",
@@ -468,9 +468,9 @@
       "APP_SECRET=CHANGE_ME_32_CHAR_UMAMI_SECRET"
     ],
     "volumes": [],
-    "stars": 40859,
+    "stars": 40925,
     "latestVersion": "v3.5.1",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "google-analytics",
@@ -544,9 +544,9 @@
       "DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/plausible"
     ],
     "volumes": [],
-    "stars": 30125,
+    "stars": 30190,
     "latestVersion": "v3.2.2",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "mailchimp",
@@ -625,9 +625,9 @@
     "volumes": [
       "listmonk_uploads:/listmonk/uploads"
     ],
-    "stars": 24728,
+    "stars": 24787,
     "latestVersion": "v7.0.0-beta.3",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "typeform",
@@ -706,9 +706,9 @@
     "volumes": [
       "formbricks_uploads:/home/nextjs/apps/web/uploads"
     ],
-    "stars": 13403,
-    "latestVersion": "6.3.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 13426,
+    "latestVersion": "6.3.1",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "intercom",
@@ -788,9 +788,9 @@
     "volumes": [
       "chatwoot_storage:/app/storage"
     ],
-    "stars": 41569,
-    "latestVersion": "v4.20.3",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 41747,
+    "latestVersion": "v4.21.0",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "dropbox",
@@ -869,9 +869,9 @@
     "volumes": [
       "nextcloud_html:/var/www/html"
     ],
-    "stars": 37879,
+    "stars": 37941,
     "latestVersion": "v35.0.4",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "docusign",
@@ -947,9 +947,9 @@
     "volumes": [
       "docuseal_data:/data"
     ],
-    "stars": 19354,
-    "latestVersion": "3.4.3",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 19386,
+    "latestVersion": "3.4.4",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "retool",
@@ -1025,9 +1025,9 @@
     "volumes": [
       "appsmith_stacks:/appsmith-stacks"
     ],
-    "stars": 41382,
-    "latestVersion": "v2.8.1",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 41389,
+    "latestVersion": "v2.8.3",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "sentry",
@@ -1102,9 +1102,9 @@
       "GLITCHTIP_DOMAIN=https://errors.${BASE_DOMAIN}"
     ],
     "volumes": [],
-    "stars": 216,
+    "stars": 217,
     "latestVersion": "v4.2.5",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "linear",
@@ -1179,9 +1179,9 @@
       "SECRET_KEY=CHANGE_ME_50_CHAR_PLANE_SECRET"
     ],
     "volumes": [],
-    "stars": 64331,
+    "stars": 64491,
     "latestVersion": "v1.5.2",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "bitly",
@@ -1259,9 +1259,9 @@
       "DB_PASSWORD=${POSTGRES_PASSWORD}"
     ],
     "volumes": [],
-    "stars": 5483,
-    "latestVersion": "v5.2.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 5490,
+    "latestVersion": "v5.2.1",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "loom",
@@ -1343,9 +1343,9 @@
       "peertube_data:/data",
       "peertube_config:/config"
     ],
-    "stars": 15481,
+    "stars": 15483,
     "latestVersion": "v9.0.1",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "hubspot",
@@ -1422,9 +1422,9 @@
     "volumes": [
       "twenty_storage:/app/packages/twenty-server/.local-storage"
     ],
-    "stars": 62336,
-    "latestVersion": "twenty/v2.73.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 62507,
+    "latestVersion": "sdk/v2.74.0",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "auth0",
@@ -1504,9 +1504,9 @@
       "authentik_media:/media",
       "authentik_templates:/templates"
     ],
-    "stars": 26692,
-    "latestVersion": "version/2026.11.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 26728,
+    "latestVersion": "version/2026.11.1",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "datadog",
@@ -1580,9 +1580,9 @@
     "volumes": [
       "uptime_kuma_data:/app/data"
     ],
-    "stars": 95645,
+    "stars": 95773,
     "latestVersion": "2.5.13",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "figma",
@@ -1661,9 +1661,9 @@
     "volumes": [
       "penpot_assets:/opt/data/assets"
     ],
-    "stars": 63557,
+    "stars": 63670,
     "latestVersion": "2.20.0",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   },
   {
     "slug": "1password",
@@ -1739,8 +1739,8 @@
     "volumes": [
       "vaultwarden_data:/data"
     ],
-    "stars": 72766,
-    "latestVersion": "1.37.5",
-    "lastSyncedAt": "2026-12-17T06:06:38Z"
+    "stars": 72999,
+    "latestVersion": "1.38.0",
+    "lastSyncedAt": "2026-12-21T15:54:33Z"
   }
 ]
